@@ -33,11 +33,12 @@ jobs:
       - name: Run tests and build shaded plugin JAR
         run: |
           chmod +x gradlew
-          ./gradlew clean :common:test :bukkit:shadowJar --stacktrace
+          ./gradlew clean :common:test :bukkit:shadowJar --no-daemon --stacktrace
 
       - name: Verify JAR contents
         run: |
-          JAR=$(ls bukkit/build/libs/RegionBlockACL-*.jar | head -n 1)
+          JAR=$(ls bukkit/build/libs/RegionBlockACL-*.jar | grep -vE -- '-(thin|plain)\.jar$' | head -n 1)
+          test -n "$JAR" && test -f "$JAR"
           echo "Inspecting $JAR"
           jar tf "$JAR" | grep -q "plugin.yml"
           jar tf "$JAR" | grep -q "config.yml"
@@ -58,5 +59,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: RegionBlockACL-jar
-          path: bukkit/build/libs/RegionBlockACL-*.jar
+          path: |
+            bukkit/build/libs/RegionBlockACL-*.jar
+            !bukkit/build/libs/*-thin.jar
+            !bukkit/build/libs/*-plain.jar
           retention-days: 14

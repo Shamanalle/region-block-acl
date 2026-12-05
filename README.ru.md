@@ -4,22 +4,40 @@
 
 # RegionBlockACL
 
+[English](README.md) · **Русский**
+
 **Точечный контроль доступа к блокам, белые списки и визуальное GUI флагов WorldGuard**
 
-[![GitHub Release](https://img.shields.io/github/v/release/Shamanalle/region-block-acl?style=for-the-badge&color=F59E0B)](https://github.com/Shamanalle/region-block-acl/releases)
-[![Minecraft](https://img.shields.io/badge/Minecraft-1.20.4%20%E2%80%93%2026.3-6EE7B7?style=for-the-badge)](https://github.com/Shamanalle/region-block-acl)
-[![Platforms](https://img.shields.io/badge/Platforms-Paper%20%C2%B7%20Spigot%20%C2%B7%20Purpur%20%C2%B7%20Folia-38BDF8?style=for-the-badge)](https://github.com/Shamanalle/region-block-acl)
-[![Java](https://img.shields.io/badge/Java-21-F97316?style=for-the-badge)](https://adoptium.net/)
-[![WorldGuard Addon](https://img.shields.io/badge/Addon-WorldGuard-A78BFA?style=for-the-badge)](https://enginehub.org/worldguard)
-[![License: MIT](https://img.shields.io/badge/License-MIT-94A3B8?style=for-the-badge)](LICENSE)
-
-**[English](README.md) | [Русский](README.ru.md)**
+[![Modrinth](https://img.shields.io/badge/Modrinth-плагин-1BD96A?logo=modrinth&logoColor=white)](https://modrinth.com/plugin/region-block-acl)
+[![CurseForge Plugin](https://img.shields.io/badge/CurseForge-плагин-F16436?logo=curseforge&logoColor=white)](https://www.curseforge.com/minecraft/bukkit-plugins/region-block-acl)
+[![Hangar](https://img.shields.io/badge/Hangar-PaperMC-2196F3?logo=papermc&logoColor=white)](https://hangar.papermc.io/Shamanalle/RegionBlockACL)
+[![GitHub Release](https://img.shields.io/github/v/release/Shamanalle/region-block-acl?logo=github&color=brightgreen&include_prereleases)](https://github.com/Shamanalle/region-block-acl/releases)
+[![In-game tests](https://github.com/Shamanalle/region-block-acl/actions/workflows/ingame.yml/badge.svg)](https://github.com/Shamanalle/region-block-acl/actions/workflows/ingame.yml)
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.20.4%20%E2%80%93%2026.3-blue.svg)](#совместимость)
+[![Platforms](https://img.shields.io/badge/Platforms-Paper%20%C2%B7%20Spigot%20%C2%B7%20Purpur%20%C2%B7%20Folia-7c8cff.svg)](#совместимость)
+[![Java](https://img.shields.io/badge/Java-21-F97316.svg)](https://adoptium.net/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 </div>
 
 ---
 
 **RegionBlockACL** — самостоятельный аддон к **WorldGuard** для Survival и SMP-серверов. Он позволяет владельцам регионов настраивать доступ к **отдельным физическим блокам** внутри привата: открыть гостям конкретную кнопку, дверь или кафедру, запереть личный сундук даже от участников региона или поделиться одной бочкой с друзьями через **белый список на блок** — без создания дочерних регионов. В комплект также входит полностью настраиваемое **54-слотовое визуальное GUI флагов WorldGuard (`/rgflags`)** с опциональной оплатой через **Vault**.
+
+---
+
+## Содержание
+
+- [Скриншоты](#скриншоты)
+- [Основные возможности](#основные-возможности)
+- [Совместимость](#совместимость)
+- [Команды](#команды)
+- [Права](#права)
+- [Настройка](#настройка)
+- [API для разработчиков](#api-для-разработчиков)
+- [Вопросы и проблемы](#вопросы-и-проблемы)
+- [Сборка из исходников](#сборка-из-исходников)
+- [Лицензия](#лицензия)
 
 ---
 
@@ -64,6 +82,20 @@
 
 ---
 
+## Совместимость
+
+Один универсальный JAR-файл (`RegionBlockACL-<версия>.jar`) работает на всех поддерживаемых платформах и версиях Minecraft. Игрокам достаточно обычного ванильного клиента — на клиент ничего ставить не нужно.
+
+| Сервер | Minecraft | Java | Зависимости |
+| :--- | :---: | :---: | :--- |
+| **Paper, Purpur** | `1.20.4 – 26.3` | Java 21 | **WorldGuard** (обязательно); **Vault**, **QuickShop-Hikari**, **ChestShop** (опционально) |
+| **Folia** | `1.20.4 – 26.3` | Java 21 | Нативно `folia-supported: true`; **WorldGuard** (обязательно) |
+| **Spigot** | `1.20.4 – 26.3` | Java 21 | **WorldGuard** (обязательно); **Vault**, **QuickShop-Hikari**, **ChestShop** (опционально) |
+
+Положите `RegionBlockACL-<версия>.jar` в папку `plugins/` сервера вместе с **WorldGuard**, перезапустите сервер и настройте `plugins/RegionBlockACL/config.yml` и `flags-gui.yml`.
+
+---
+
 ## Команды
 
 | Команда | Алиасы | Описание | Право |
@@ -80,7 +112,7 @@
 
 ---
 
-## Права (Permissions)
+## Права
 
 | Право | По умолчанию | Описание |
 | :--- | :---: | :--- |
@@ -97,7 +129,9 @@
 
 ---
 
-## Пример настройки (`flags-gui.yml`)
+## Настройка
+
+Пример фрагмента из `plugins/RegionBlockACL/flags-gui.yml`:
 
 ```yaml
 gui:
@@ -130,6 +164,8 @@ flags:
     permission: regionblockacl.flag.greeting-title
     cost: 500.0
 ```
+
+Основные настройки плагина (`language`, `storage.type`, `worlds`, `limits`, `behavior`, `gui`, `integrations`) находятся в `plugins/RegionBlockACL/config.yml` и перезагружаются на лету командой `/regionblockacl reload`.
 
 ---
 
@@ -174,9 +210,15 @@ public final class MyAddonListener implements Listener {
 
 ---
 
+## Вопросы и проблемы
+
+[Создайте issue](https://github.com/Shamanalle/region-block-acl/issues/new/choose), указав версии Minecraft, серверной платформы, WorldGuard и RegionBlockACL, а при ошибке приложите `logs/latest.log`.
+
+---
+
 ## Сборка из исходников
 
-Требования: **Java 21** и Git.
+Требования: **Java 21** и Git. Подробнее о структуре модулей и правилах разработки см. [CONTRIBUTING.md](CONTRIBUTING.md#русский).
 
 ```bash
 git clone https://github.com/Shamanalle/region-block-acl.git

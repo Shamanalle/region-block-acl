@@ -29,11 +29,12 @@ jobs:
       - name: Build shaded plugin JAR
         run: |
           chmod +x gradlew
-          ./gradlew clean :common:test :bukkit:shadowJar --stacktrace
+          ./gradlew clean :common:test :bukkit:shadowJar --no-daemon --stacktrace
 
       - name: Audit Spigot isolation & 1.20.4 ABI safety
         run: |
-          JAR=$(ls bukkit/build/libs/RegionBlockACL-*.jar | head -n 1)
+          JAR=$(ls bukkit/build/libs/RegionBlockACL-*.jar | grep -vE -- '-(thin|plain)\.jar$' | head -n 1)
+          test -n "$JAR" && test -f "$JAR"
           mkdir -p /tmp/rba-spigot
           unzip -q -o "$JAR" "com/kasper/regionblockacl/**" -d /tmp/rba-spigot
 

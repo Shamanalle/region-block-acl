@@ -3,6 +3,8 @@ name: Minecraft 26.x & Future JVM Compatibility
 on:
   push:
     branches: [ main ]
+  pull_request:
+    branches: [ main ]
   schedule:
     - cron: '0 6 * * 1'
   workflow_dispatch:
@@ -33,11 +35,12 @@ jobs:
       - name: Verify build and unit tests on JDK ${{ matrix.java }}
         run: |
           chmod +x gradlew
-          ./gradlew clean :common:test :bukkit:shadowJar --stacktrace
+          ./gradlew clean :common:test :bukkit:shadowJar --no-daemon --stacktrace
 
       - name: Verify classfile major version targets Java 21 (65)
         run: |
-          JAR=$(ls bukkit/build/libs/RegionBlockACL-*.jar | head -n 1)
+          JAR=$(ls bukkit/build/libs/RegionBlockACL-*.jar | grep -vE -- '-(thin|plain)\.jar$' | head -n 1)
+          test -n "$JAR" && test -f "$JAR"
           mkdir -p /tmp/rba-check
           unzip -q -o "$JAR" "com/kasper/regionblockacl/RegionBlockAclPlugin.class" -d /tmp/rba-check
           MAJOR=$(javap -v /tmp/rba-check/com/kasper/regionblockacl/RegionBlockAclPlugin.class | awk '/major version:/ {print $3}')
@@ -46,7 +49,8 @@ jobs:
 
       - name: Verify Copper Chest & 1.21.9–26.3 version-safe reflection guards
         run: |
-          JAR=$(ls bukkit/build/libs/RegionBlockACL-*.jar | head -n 1)
+          JAR=$(ls bukkit/build/libs/RegionBlockACL-*.jar | grep -vE -- '-(thin|plain)\.jar$' | head -n 1)
+          test -n "$JAR" && test -f "$JAR"
           mkdir -p /tmp/rba-classes
           unzip -q -o "$JAR" "com/kasper/regionblockacl/**" -d /tmp/rba-classes
           # Ensure no hard references to Sound enum constants (removed/converted to interface in 1.21.3+/26.x)

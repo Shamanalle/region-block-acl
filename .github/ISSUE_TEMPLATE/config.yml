@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: README (English)
+    url: https://github.com/Shamanalle/region-block-acl#readme
+    about: Commands, permissions, configuration, and supported versions
+  - name: README (Русский)
+    url: https://github.com/Shamanalle/region-block-acl/blob/main/README.ru.md
+    about: Команды, права, настройки и поддерживаемые версии

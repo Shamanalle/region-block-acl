@@ -1,0 +1,290 @@
+name: Modrinth page
+
+# Uploads docs/modrinth.md as the Modrinth project page, the English Name and Summary from
+# docs/store-description.md as its title and short description, docs/gallery.json images to the
+# Modrinth gallery, and docs/hangar.md as the PaperMC Hangar project page (when "hangar" in
+# .github/publish.json and HANGAR_TOKEN are set), so store pages are edited with a commit.
+#
+# Pull requests only validate the pages, summary, image references, and gallery without uploading.
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "docs/modrinth.md"
+      - "docs/hangar.md"
+      - "docs/curseforge-plugin.html"
+      - "docs/store-description.md"
+      - "docs/gallery.json"
+      - "docs/images/**"
+      - ".github/publish.json"
+      - ".github/workflows/modrinth-page.yml"
+  pull_request:
+    paths:
+      - "docs/modrinth.md"
+      - "docs/hangar.md"
+      - "docs/curseforge-plugin.html"
+      - "docs/store-description.md"
+      - "docs/gallery.json"
+      - "docs/images/**"
+      - ".github/publish.json"
+      - ".github/workflows/modrinth-page.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  page:
+    name: Check and upload
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build the request and validate store pages
+        run: |
+          title=$(grep -m1 '^\*\*Name:\*\*' docs/store-description.md | sed 's/^\*\*Name:\*\* *//' | tr -d '\r')
+          summary=$(grep -m1 '^\*\*Summary:\*\*' docs/store-description.md | sed 's/^\*\*Summary:\*\* *//' | tr -d '\r')
+          if [ -z "${title}" ]; then
+            echo "::error file=docs/store-description.md::No **Name:** line"
+            exit 1
+          fi
+          if [ -z "${summary}" ]; then
+            echo "::error file=docs/store-description.md::No **Summary:** line"
+            exit 1
+          fi
+          # Modrinth allows 3 - 256 characters in the summary
+          if [ "${#summary}" -lt 3 ] || [ "${#summary}" -gt 256 ]; then
+            echo "::error file=docs/store-description.md::The summary is ${#summary} characters; Modrinth allows 3 - 256"
+            exit 1
+          fi
+          if [ ! -s docs/modrinth.md ]; then
+            echo "::error file=docs/modrinth.md::The page is empty"
+            exit 1
+          fi
+          if [ ! -s docs/hangar.md ]; then
+            echo "::error file=docs/hangar.md::The page is empty"
+            exit 1
+          fi
+          if [ ! -s docs/curseforge-plugin.html ]; then
+            echo "::error file=docs/curseforge-plugin.html::The page is empty"
+            exit 1
+          fi
+          jq -n --arg title "${title}" --arg description "${summary}" --rawfile body docs/modrinth.md \
+            '{title: $title, description: $description, body: $body}' > request.json
+          echo "Title: ${title}; Summary: ${#summary} characters; Modrinth page: $(wc -c < docs/modrinth.md) bytes; Hangar page: $(wc -c < docs/hangar.md) bytes"
+
+      - name: Check store image references
+        run: |
+          python3 - <<'PY'
+          import html.parser
+          import os
+          import re
+          import sys
+
+          def resolve_local_image(src):
+              if not src:
+                  return None
+              m = re.search(r"(docs/images/[^\s\"'?#)]+)", src)
+              if m:
+                  return m.group(1)
+              if src.startswith("./"):
+                  cand = os.path.normpath(os.path.join("docs", src[2:]))
+                  if os.path.exists(cand):
+                      return cand
+              if os.path.exists(src):
+                  return src
+              return None
+
+          class ImgChecker(html.parser.HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.errors = []
+                  self.count = 0
+
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() != "img":
+                      return
+                  self.count += 1
+                  ad = {k.lower(): (v or "") for k, v in attrs}
+                  src = ad.get("src", "")
+                  local = resolve_local_image(src)
+                  if local and (not os.path.isfile(local) or os.path.getsize(local) == 0):
+                      self.errors.append(f"{src}: referenced local file '{local}' is missing or empty")
+
+          failed = False
+          for doc_file in ("docs/curseforge-plugin.html", "docs/hangar.md", "docs/modrinth.md"):
+              checker = ImgChecker()
+              with open(doc_file, encoding="utf-8") as f:
+                  text = f.read()
+              checker.feed(text)
+              for m in re.finditer(r"!\[[^\]]*\]\(([^)\s]+)", text):
+                  local = resolve_local_image(m.group(1))
+                  if local and (not os.path.isfile(local) or os.path.getsize(local) == 0):
+                      checker.errors.append(f"{m.group(1)}: referenced local file '{local}' is missing or empty")
+              for err in checker.errors:
+                  print(f"::error file={doc_file}::{err}")
+                  failed = True
+              print(f"{doc_file}: checked image references")
+
+          if failed:
+              sys.exit(1)
+          PY
+
+      - name: Check the gallery
+        run: |
+          list=docs/gallery.json
+          jq -e 'type == "array" and length > 0' "${list}" > /dev/null || { echo "::error file=${list}::Not a non-empty list"; exit 1; }
+          titles=$(jq -r '.[].title' "${list}" | sort | uniq -d)
+          if [ -n "${titles}" ]; then
+            echo "::error file=${list}::Two pictures share a title: ${titles}"
+            exit 1
+          fi
+          jq -c '.[]' "${list}" | while read -r entry; do
+            file=$(echo "${entry}" | jq -r '.file')
+            title=$(echo "${entry}" | jq -r '.title // ""')
+            ext="${file##*.}"
+            if [ ! -s "${file}" ]; then
+              echo "::error file=${list}::${file} is missing or empty"
+              exit 1
+            fi
+            case "${ext,,}" in
+              png|jpg|jpeg|webp) ;;
+              *) echo "::error file=${list}::${file}: unsupported image extension ${ext}"; exit 1 ;;
+            esac
+            if [ -z "${title}" ] || [ "${#title}" -gt 100 ]; then
+              echo "::error file=${list}::${file}: the title must be 1 - 100 characters"
+              exit 1
+            fi
+            if [ "$(wc -c < "${file}")" -gt 5242880 ]; then
+              echo "::error file=${list}::${file} is over 5 MiB, Modrinth refuses it"
+              exit 1
+            fi
+          done
+          echo "Gallery: $(jq length "${list}") pictures"
+
+      - name: Upload to Modrinth
+        if: github.event_name != 'pull_request'
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+        run: |
+          project=$(jq -r '.modrinth // ""' .github/publish.json)
+          if [ -z "${project}" ] || [ -z "${MODRINTH_TOKEN}" ]; then
+            echo "::notice::Modrinth page skipped: set \"modrinth\" in .github/publish.json and the MODRINTH_TOKEN secret"
+            exit 0
+          fi
+          status=$(curl -sS -o response.txt -w '%{http_code}' -X PATCH \
+            -H "Authorization: ${MODRINTH_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -H "User-Agent: Shamanalle/region-block-acl (GitHub Actions)" \
+            --data @request.json \
+            "https://api.modrinth.com/v2/project/${project}")
+          if [ "${status}" = "204" ]; then
+            echo "Modrinth page updated"
+          elif [ "${status}" = "401" ] || [ "${status}" = "403" ]; then
+            echo "::error::Modrinth refused the token (${status}): give MODRINTH_TOKEN the \"Write projects\" scope"
+            cat response.txt
+            exit 1
+          else
+            echo "::error::Modrinth answered ${status}"
+            cat response.txt
+            exit 1
+          fi
+
+      - name: Upload the gallery to Modrinth
+        if: github.event_name != 'pull_request'
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+        run: |
+          project=$(jq -r '.modrinth // ""' .github/publish.json)
+          if [ -z "${project}" ] || [ -z "${MODRINTH_TOKEN}" ]; then
+            echo "::notice::Modrinth gallery skipped: set \"modrinth\" in .github/publish.json and the MODRINTH_TOKEN secret"
+            exit 0
+          fi
+          api="https://api.modrinth.com/v2/project/${project}"
+          agent="Shamanalle/region-block-acl (GitHub Actions)"
+          if [ "$(jq length docs/gallery.json)" = "0" ]; then
+            echo "The gallery list is empty: nothing to upload"
+            exit 0
+          fi
+          curl -sS -H "Authorization: ${MODRINTH_TOKEN}" -H "User-Agent: ${agent}" "${api}" > project.json
+          n=0
+          jq -c '.[]' docs/gallery.json | while read -r entry; do
+            file=$(echo "${entry}" | jq -r '.file')
+            title=$(echo "${entry}" | jq -r '.title')
+            description=$(echo "${entry}" | jq -r '.description // ""')
+            featured=$(echo "${entry}" | jq -r '.featured // false')
+            ext="${file##*.}"
+            case "${ext,,}" in
+              png) mime="image/png" ;;
+              jpg|jpeg) mime="image/jpeg" ;;
+              webp) mime="image/webp" ;;
+              *) echo "::error::Unsupported image extension: ${ext}"; exit 1 ;;
+            esac
+            # The picture with this title goes first, so an update replaces it
+            old=$(jq -r --arg t "${title}" '.gallery[]? | select(.title == $t) | .url' project.json)
+            for url in ${old}; do
+              deleted=$(curl -sS -o /dev/null -w '%{http_code}' -X DELETE -H "Authorization: ${MODRINTH_TOKEN}" -H "User-Agent: ${agent}" \
+                --get --data-urlencode "url=${url}" "${api}/gallery")
+              if [ "${deleted}" != "204" ]; then
+                echo "::warning::${title}: Modrinth answered ${deleted} when removing the old picture"
+              fi
+            done
+            enc() { jq -rn --arg v "$1" '$v | @uri'; }
+            query="ext=${ext,,}&featured=${featured}&title=$(enc "${title}")&description=$(enc "${description}")&ordering=${n}"
+            status=$(curl -sS -o response.txt -w '%{http_code}' -X POST \
+              -H "Authorization: ${MODRINTH_TOKEN}" -H "User-Agent: ${agent}" -H "Content-Type: ${mime}" \
+              --data-binary "@${file}" "${api}/gallery?${query}")
+            echo "${title}: Modrinth answered ${status}"
+            if [ "${status}" = "400" ] && grep -qi 'duplicate' response.txt; then
+              echo "::warning::${title}: the picture is already in the Modrinth gallery, left as it is"
+            elif [ "${status}" != "204" ]; then
+              cat response.txt
+              exit 1
+            fi
+            n=$((n + 1))
+          done
+
+      - name: Upload to Hangar
+        if: github.event_name != 'pull_request'
+        env:
+          HANGAR_TOKEN: ${{ secrets.HANGAR_TOKEN }}
+        run: |
+          project=$(jq -r '.hangar // ""' .github/publish.json)
+          if [ -z "${project}" ] || [ -z "${HANGAR_TOKEN}" ]; then
+            echo "::notice::Hangar page skipped: set \"hangar\" in .github/publish.json and the HANGAR_TOKEN secret"
+            exit 0
+          fi
+          api="https://hangar.papermc.io/api/v1"
+          agent="Shamanalle/region-block-acl (GitHub Actions)"
+          clean_key=$(printf '%s' "${HANGAR_TOKEN}" | tr -d '[:space:]')
+          enc_key=$(jq -rn --arg v "${clean_key}" '$v | @uri')
+          status=$(curl -sS -o auth.json -w '%{http_code}' -X POST -H "User-Agent: ${agent}" \
+            "${api}/authenticate?apiKey=${enc_key}")
+          if [ "${status}" != "200" ]; then
+            echo "::error::Hangar authentication answered ${status}"
+            cat auth.json
+            exit 1
+          fi
+          jwt=$(jq -r '.token // ""' auth.json)
+          rm -f auth.json
+          jq -n --rawfile content docs/hangar.md '{content: $content}' > hangar-page.json
+          status=$(curl -sS -o response.txt -w '%{http_code}' -X PATCH \
+            -H "Authorization: HangarAuth ${jwt}" \
+            -H "Content-Type: application/json" \
+            -H "User-Agent: ${agent}" \
+            --data @hangar-page.json \
+            "${api}/pages/editmain/${project}")
+          if [ "${status}" = "200" ] || [ "${status}" = "204" ]; then
+            echo "Hangar page updated"
+          elif [ "${status}" = "401" ] || [ "${status}" = "403" ]; then
+            echo "::error::Hangar refused the token (${status}): give HANGAR_TOKEN the \"edit_page\" permission"
+            cat response.txt
+            exit 1
+          else
+            echo "::error::Hangar answered ${status}"
+            cat response.txt
+            exit 1
+          fi

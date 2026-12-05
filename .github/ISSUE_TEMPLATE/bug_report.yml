@@ -1,0 +1,49 @@
+name: Bug report / Сообщение об ошибке
+description: Something does not work as expected / Что-то работает не так, как должно
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: input
+    id: minecraft
+    attributes:
+      label: Minecraft version / Версия Minecraft
+      placeholder: "1.21.11 / 26.3 / 1.21.4 / 1.20.4"
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Server platform / Платформа сервера
+      options:
+        - Paper
+        - Purpur
+        - Folia
+        - Spigot
+    validations:
+      required: true
+  - type: input
+    id: worldguard_version
+    attributes:
+      label: WorldGuard version / Версия WorldGuard
+      placeholder: "7.0.13 / 7.0.14"
+    validations:
+      required: true
+  - type: input
+    id: plugin_version
+    attributes:
+      label: RegionBlockACL version / Версия плагина
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened? / Что произошло?
+      description: Describe the issue and how to reproduce it / Опишите проблему и шаги для воспроизведения
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / Логи (logs/latest.log)
+      render: text

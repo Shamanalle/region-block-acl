@@ -8,10 +8,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.kasper.regionblockacl.common.model.AccessMode;
 import java.io.IOException;
 import java.io.Reader;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -29,14 +31,24 @@ import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.constructor.SafeConstructor;
 
-@DisplayName("Brand-Leak, i18n Parity, Config/Metadata & CHANGELOG Compliance")
+@DisplayName("Brand-Leak, i18n Parity, Release Metadata, Store Pages & CHANGELOG Compliance")
 final class BrandLeakAndI18nTest {
+
+    private static final int ONE_MIB = 1_048_576;
+    private static final byte[] PNG_SIGNATURE = new byte[]{
+            (byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A
+    };
 
     private static final Pattern PLACEHOLDER_PATTERN = Pattern.compile("\\{([a-zA-Z0-9_.-]+)\\}");
     private static final Pattern LITERAL_LANG_CALL = Pattern.compile("\\.(?:raw|rawList)\\s*\\(\\s*\"([a-zA-Z0-9_.-]+)\"\\s*[,)]");
     private static final Pattern TERNARY_LANG_CALL = Pattern.compile(
             "\\.(?:raw|rawList)\\s*\\([^?;]+\\?\\s*\"([a-zA-Z0-9_.-]+)\"\\s*:\\s*\"([a-zA-Z0-9_.-]+)\"\\s*[,)]");
     private static final Pattern README_IMAGE_REF = Pattern.compile("!\\[[^\\]]*\\]\\((docs/images/[^)]+\\.png)\\)");
+    private static final Pattern TOPIC_PATTERN = Pattern.compile("^[a-z0-9][a-z0-9-]{0,49}$");
+    private static final Pattern STORE_NAME_LINE = Pattern.compile("(?m)^\\*\\*Name:\\*\\*\\s*(.+)$");
+    private static final Pattern STORE_SUMMARY_LINE = Pattern.compile("(?m)^\\*\\*Summary:\\*\\*\\s*(.+)$");
+    private static final Pattern DOC_IMAGE_PATH = Pattern.compile("docs/images/[a-zA-Z0-9_.-]+\\.png");
+    private static final Pattern HTML_IMG_WIDTH = Pattern.compile("<img\\b[^>]*\\bwidth\\s*=\\s*\"(\\d+)\"[^>]*>");
 
     private static final List<String> FORBIDDEN_TOKENS = List.of(
             "ADRA" + "STEYA",
@@ -54,6 +66,9 @@ final class BrandLeakAndI18nTest {
             "dm open " + "claims",
             "Pack" + "Visuals",
             "Contraband" + "Spec",
+            "chat-" + "items",
+            "mob-" + "senses",
+            "Aegis" + "2FA",
             "Co-" + "Authored-By",
             "Claude-" + "Session",
             "Generated " + "with"
@@ -291,35 +306,211 @@ final class BrandLeakAndI18nTest {
             assertTrue(usedSlots.add(slot), "Duplicate slot " + slot + " in flags-gui.yml (" + entry.getKey() + ")");
         }
 
-        // 4. .github/publish.json (JSON is valid YAML 1.2, parse cleanly via SnakeYAML)
+        // 4. Flat .github/publish.json (Shamanalle standard)
         Map<String, Object> publishJson = loadYamlMap(repoRoot.resolve(".github/publish.json"));
-        assertEquals("RegionBlockACL", publishJson.get("project"));
-        assertEquals("Shamanalle", publishJson.get("author"));
-        assertEquals("MIT", publishJson.get("license"));
+        assertEquals(Set.of("modrinth", "curseforge_plugin", "hangar", "channel"), publishJson.keySet(),
+                ".github/publish.json must use the flat Shamanalle schema");
+        for (String key : List.of("modrinth", "curseforge_plugin", "hangar", "channel")) {
+            assertTrue(publishJson.get(key) instanceof String,
+                    ".github/publish.json key '" + key + "' must be a string");
+        }
+        String channel = String.valueOf(publishJson.get("channel"));
+        assertTrue(Set.of("release", "beta", "alpha").contains(channel),
+                ".github/publish.json channel must be release, beta, or alpha; got: " + channel);
+    }
 
-        List<?> mcVersions = asList(publishJson.get("minecraft_versions"));
-        assertNotNull(mcVersions);
-        assertTrue(mcVersions.contains("1.20.4"), "publish.json must include 1.20.4");
-        assertTrue(mcVersions.contains("26.3"), "publish.json must include 26.3");
+    @Test
+    void githubAboutJsonTemplatesAndGitattributesMatchStandard() throws IOException {
+        // 1. .github/about.json
+        Path aboutPath = repoRoot.resolve(".github/about.json");
+        assertTrue(Files.isRegularFile(aboutPath), "Missing .github/about.json");
+        assertLfOnly(aboutPath);
+        Map<String, Object> aboutJson = loadYamlMap(aboutPath);
+        Object descObj = aboutJson.get("description");
+        assertTrue(descObj instanceof String, ".github/about.json description must be a string");
+        String description = (String) descObj;
+        assertFalse(description.isBlank(), ".github/about.json description must not be blank");
+        assertTrue(description.length() <= 350,
+                ".github/about.json description exceeds 350 chars: " + description.length());
 
-        Map<String, Object> modrinth = asMap(publishJson.get("modrinth"));
-        Map<String, Object> curseforge = asMap(publishJson.get("curseforge_plugin"));
-        Map<String, Object> hangar = asMap(publishJson.get("hangar"));
-        assertNotNull(modrinth, "publish.json must define modrinth");
-        assertNotNull(curseforge, "publish.json must define curseforge_plugin");
-        assertNotNull(hangar, "publish.json must define hangar");
+        List<?> topics = asList(aboutJson.get("topics"));
+        assertNotNull(topics, ".github/about.json must define 'topics'");
+        assertTrue(!topics.isEmpty() && topics.size() <= 20,
+                ".github/about.json topics count must be 1..20, got: " + topics.size());
+        Set<String> seenTopics = new LinkedHashSet<>();
+        for (Object topicObj : topics) {
+            assertTrue(topicObj instanceof String, "Topic must be a string: " + topicObj);
+            String topic = (String) topicObj;
+            assertTrue(TOPIC_PATTERN.matcher(topic).matches(), "Invalid GitHub topic: " + topic);
+            assertTrue(seenTopics.add(topic), "Duplicate topic in .github/about.json: " + topic);
+        }
 
-        List<?> modrinthVersions = asList(modrinth.get("game_versions"));
-        assertNotNull(modrinthVersions);
-        assertTrue(modrinthVersions.contains("1.20.4") && modrinthVersions.contains("26.3"));
-        List<?> cfVersions = asList(curseforge.get("game_versions"));
-        assertNotNull(cfVersions);
-        assertTrue(cfVersions.contains("1.20.4") && cfVersions.contains("26.3"));
-        Map<String, Object> hangarPlatforms = asMap(hangar.get("platforms"));
-        assertNotNull(hangarPlatforms);
-        List<?> hangarPaper = asList(hangarPlatforms.get("PAPER"));
-        assertNotNull(hangarPaper);
-        assertTrue(hangarPaper.stream().anyMatch(v -> String.valueOf(v).contains("1.20.4") && String.valueOf(v).contains("26.3")));
+        // 2. .gitattributes
+        Path gitattributes = repoRoot.resolve(".gitattributes");
+        assertTrue(Files.isRegularFile(gitattributes), "Missing .gitattributes");
+        assertLfOnly(gitattributes);
+        String gitattrContent = Files.readString(gitattributes, StandardCharsets.UTF_8);
+        assertTrue(gitattrContent.contains("eol=lf"), ".gitattributes must default to LF line endings");
+        assertTrue(gitattrContent.contains("*.png binary"), ".gitattributes must mark *.png as binary");
+        assertTrue(gitattrContent.contains("*.jar binary"), ".gitattributes must mark *.jar as binary");
+
+        // 3. Pull request & issue templates
+        Path prTemplate = repoRoot.resolve(".github/pull_request_template.md");
+        assertTrue(Files.isRegularFile(prTemplate), "Missing .github/pull_request_template.md");
+        assertLfOnly(prTemplate);
+        assertFalse(Files.readString(prTemplate, StandardCharsets.UTF_8).isBlank(),
+                ".github/pull_request_template.md must not be blank");
+
+        for (String name : List.of("config.yml", "bug_report.yml", "feature_request.yml")) {
+            Path templatePath = repoRoot.resolve(".github/ISSUE_TEMPLATE/" + name);
+            assertTrue(Files.isRegularFile(templatePath), "Missing .github/ISSUE_TEMPLATE/" + name);
+            assertLfOnly(templatePath);
+            Map<String, Object> parsed = loadYamlMap(templatePath);
+            assertFalse(parsed.isEmpty(), "Issue template YAML must not be empty: " + name);
+        }
+    }
+
+    @Test
+    void iconsGalleryJsonAndStorePagesMatchStandard() throws IOException {
+        // 1. icon.png and docs/images/icon.png (valid 512x512 PNGs, identical bytes)
+        Path rootIconPath = repoRoot.resolve("icon.png");
+        Path docsIconPath = repoRoot.resolve("docs/images/icon.png");
+        byte[] rootIconBytes = assertValidPng(rootIconPath, 512, 512, ONE_MIB);
+        byte[] docsIconBytes = assertValidPng(docsIconPath, 512, 512, ONE_MIB);
+        assertTrue(Arrays.equals(rootIconBytes, docsIconBytes),
+                "icon.png and docs/images/icon.png must stay byte-identical");
+
+        // 2. docs/gallery.json
+        Path galleryPath = repoRoot.resolve("docs/gallery.json");
+        assertTrue(Files.isRegularFile(galleryPath), "Missing docs/gallery.json");
+        assertLfOnly(galleryPath);
+        List<?> entries = loadYamlList(galleryPath);
+        assertFalse(entries.isEmpty(), "docs/gallery.json must contain at least one entry");
+
+        Set<String> seenTitles = new LinkedHashSet<>();
+        for (Object item : entries) {
+            Map<String, Object> entry = asMap(item);
+            assertNotNull(entry, "Each docs/gallery.json entry must be a JSON object");
+
+            Object fileObj = entry.get("file");
+            assertTrue(fileObj instanceof String && !((String) fileObj).isBlank(),
+                    "Gallery entry must define non-blank 'file'");
+            String relFile = (String) fileObj;
+            assertTrue(relFile.endsWith(".png"), "Gallery image must be a PNG: " + relFile);
+            assertValidPng(repoRoot.resolve(relFile), -1, -1, ONE_MIB);
+
+            Object titleObj = entry.get("title");
+            assertTrue(titleObj instanceof String, "Gallery entry must define string 'title'");
+            String title = ((String) titleObj).trim();
+            assertFalse(title.isEmpty(), "Gallery title must not be empty for " + relFile);
+            assertTrue(title.length() <= 100, "Gallery title exceeds 100 chars: " + title);
+            assertTrue(seenTitles.add(title), "Duplicate gallery title: " + title);
+
+            Object descObj = entry.get("description");
+            assertTrue(descObj instanceof String && !((String) descObj).isBlank(),
+                    "Gallery entry must define non-blank 'description' for " + relFile);
+            assertTrue(entry.get("featured") instanceof Boolean,
+                    "Gallery entry must define boolean 'featured' for " + relFile);
+        }
+
+        // 3. docs/store-description.md
+        Path storeDescPath = repoRoot.resolve("docs/store-description.md");
+        assertTrue(Files.isRegularFile(storeDescPath), "Missing docs/store-description.md");
+        assertLfOnly(storeDescPath);
+        String storeDesc = Files.readString(storeDescPath, StandardCharsets.UTF_8);
+        Matcher nameMatcher = STORE_NAME_LINE.matcher(storeDesc);
+        assertTrue(nameMatcher.find() && !nameMatcher.group(1).isBlank(),
+                "docs/store-description.md must contain a non-blank **Name:** line");
+        Matcher summaryMatcher = STORE_SUMMARY_LINE.matcher(storeDesc);
+        assertTrue(summaryMatcher.find(), "docs/store-description.md must contain a **Summary:** line");
+        String summary = summaryMatcher.group(1).trim();
+        assertTrue(summary.length() >= 3 && summary.length() <= 256,
+                "docs/store-description.md **Summary:** must be 3..256 chars, got " + summary.length());
+        assertTrue(storeDesc.contains("## English") && storeDesc.contains("## Русский"),
+                "docs/store-description.md must include English and Russian sections");
+
+        // 4. docs/modrinth.md, docs/curseforge-plugin.html, docs/hangar.md
+        for (String docName : List.of("docs/modrinth.md", "docs/curseforge-plugin.html", "docs/hangar.md")) {
+            Path docPath = repoRoot.resolve(docName);
+            assertTrue(Files.isRegularFile(docPath), "Missing store page: " + docName);
+            assertLfOnly(docPath);
+            String content = Files.readString(docPath, StandardCharsets.UTF_8);
+            assertFalse(content.isBlank(), "Store page must not be blank: " + docName);
+            assertTrue(content.contains("<details>"), "Store page should include collapsed Russian section: " + docName);
+
+            Matcher imgRef = DOC_IMAGE_PATH.matcher(content);
+            int refCount = 0;
+            while (imgRef.find()) {
+                refCount++;
+                Path target = repoRoot.resolve(imgRef.group());
+                assertTrue(Files.isRegularFile(target), docName + " references missing image: " + imgRef.group());
+            }
+            assertTrue(refCount > 0, docName + " must reference at least one image in docs/images/");
+
+            if (docName.endsWith(".html")) {
+                Matcher widthMatcher = HTML_IMG_WIDTH.matcher(content);
+                while (widthMatcher.find()) {
+                    int width = Integer.parseInt(widthMatcher.group(1));
+                    assertTrue(width <= 850, docName + " has <img> width " + width + " > CurseForge 850 px limit");
+                }
+            }
+        }
+    }
+
+    @Test
+    void releaseScriptsAndAllElevenWorkflowsExistAndParseCleanly() throws IOException {
+        Path scriptsDir = repoRoot.resolve(".github/scripts");
+        assertFalse(Files.exists(scriptsDir.resolve("__pycache__")),
+                ".github/scripts/__pycache__ must not exist in workspace");
+
+        for (String scriptName : List.of(
+                "release-notes.sh",
+                "curseforge-bukkit.sh",
+                "hangar-upload.sh",
+                "check-stores.py"
+        )) {
+            Path scriptPath = scriptsDir.resolve(scriptName);
+            assertTrue(Files.isRegularFile(scriptPath), "Missing release script: " + scriptName);
+            assertLfOnly(scriptPath);
+            String content = Files.readString(scriptPath, StandardCharsets.UTF_8);
+            assertFalse(content.isBlank(), "Release script must not be blank: " + scriptName);
+            assertTrue(content.startsWith("#!/usr/bin/env "), "Script must have portable env shebang: " + scriptName);
+        }
+
+        Set<String> expectedWorkflows = new TreeSet<>(Set.of(
+                "build.yml",
+                "channels.yml",
+                "check-stores.yml",
+                "compat-26.yml",
+                "compat-bukkit.yml",
+                "ingame.yml",
+                "modrinth-page.yml",
+                "publish.yml",
+                "release-notes.yml",
+                "release.yml",
+                "repo-about.yml"
+        ));
+
+        Path workflowsDir = repoRoot.resolve(".github/workflows");
+        Set<String> actualWorkflows = new TreeSet<>();
+        try (Stream<Path> list = Files.list(workflowsDir)) {
+            list.filter(Files::isRegularFile)
+                    .map(p -> p.getFileName().toString())
+                    .forEach(actualWorkflows::add);
+        }
+        assertEquals(expectedWorkflows, actualWorkflows,
+                ".github/workflows must contain the exact 11 Shamanalle workflow files");
+
+        for (String workflowName : expectedWorkflows) {
+            Path wfPath = workflowsDir.resolve(workflowName);
+            assertLfOnly(wfPath);
+            Map<String, Object> parsed = loadYamlMap(wfPath);
+            assertTrue(parsed.get("name") instanceof String && !((String) parsed.get("name")).isBlank(),
+                    "Workflow must define a non-blank 'name': " + workflowName);
+            Map<String, Object> jobs = asMap(parsed.get("jobs"));
+            assertNotNull(jobs, "Workflow must define 'jobs': " + workflowName);
+            assertFalse(jobs.isEmpty(), "Workflow 'jobs' must not be empty: " + workflowName);
+        }
     }
 
     @Test
@@ -343,22 +534,21 @@ final class BrandLeakAndI18nTest {
                     readmeName + " must reference all 5 expected PNG screenshots in docs/images/");
         }
 
-        byte[] pngMagic = new byte[]{(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A};
         for (String relPath : expectedImages) {
-            Path img = repoRoot.resolve(relPath);
-            assertTrue(Files.isRegularFile(img), "Missing image: " + relPath);
-            byte[] bytes = Files.readAllBytes(img);
-            assertTrue(bytes.length > pngMagic.length, "Image too small: " + relPath);
-            for (int i = 0; i < pngMagic.length; i++) {
-                assertEquals(pngMagic[i], bytes[i], "Invalid PNG signature in " + relPath);
-            }
+            assertValidPng(repoRoot.resolve(relPath), -1, -1, ONE_MIB);
         }
     }
 
     @Test
     void changelogAdheresStrictlyToPlayerFacingPolicy() throws IOException {
-        String changelog = Files.readString(repoRoot.resolve("CHANGELOG.md"), StandardCharsets.UTF_8);
+        Path changelogPath = repoRoot.resolve("CHANGELOG.md");
+        assertLfOnly(changelogPath);
+        String changelog = Files.readString(changelogPath, StandardCharsets.UTF_8);
         assertTrue(changelog.contains("## [1.0.0]"), "CHANGELOG.md must contain a [1.0.0] release section");
+        int enIdx = changelog.indexOf("### English");
+        int ruIdx = changelog.indexOf("### Русский");
+        assertTrue(enIdx >= 0, "CHANGELOG.md must contain a '### English' section");
+        assertTrue(ruIdx > enIdx, "CHANGELOG.md must contain a '### Русский' section after '### English'");
         assertTrue(changelog.contains("/rgblock"), "CHANGELOG.md should mention /rgblock for players");
         assertTrue(changelog.contains("/rgflags"), "CHANGELOG.md should mention /rgflags for players");
 
@@ -387,6 +577,55 @@ final class BrandLeakAndI18nTest {
         assertTrue(violations.isEmpty(), String.join("\n", violations));
     }
 
+    @Test
+    void contributingIsBilingualEnglishAndRussian() throws IOException {
+        Path contributingPath = repoRoot.resolve("CONTRIBUTING.md");
+        assertTrue(Files.isRegularFile(contributingPath), "Missing CONTRIBUTING.md");
+        assertLfOnly(contributingPath);
+        String contributing = Files.readString(contributingPath, StandardCharsets.UTF_8);
+        int enIdx = contributing.indexOf("## English");
+        int ruIdx = contributing.indexOf("## Русский");
+        assertTrue(enIdx >= 0, "CONTRIBUTING.md must contain a '## English' section");
+        assertTrue(ruIdx > enIdx, "CONTRIBUTING.md must contain a '## Русский' section after '## English'");
+    }
+
+    private static byte[] assertValidPng(Path path, int expectedWidth, int expectedHeight, int maxExclusiveBytes)
+            throws IOException {
+        assertTrue(Files.isRegularFile(path), "Missing PNG file: " + repoRoot.relativize(path));
+        byte[] bytes = Files.readAllBytes(path);
+        assertTrue(bytes.length >= 24, "PNG too small to contain IHDR: " + repoRoot.relativize(path));
+        assertTrue(bytes.length < maxExclusiveBytes,
+                "PNG exceeds size limit (" + bytes.length + " >= " + maxExclusiveBytes + "): " + repoRoot.relativize(path));
+        for (int i = 0; i < PNG_SIGNATURE.length; i++) {
+            assertEquals(PNG_SIGNATURE[i], bytes[i], "Invalid PNG signature in " + repoRoot.relativize(path));
+        }
+        assertEquals('I', bytes[12], "Missing IHDR chunk in " + repoRoot.relativize(path));
+        assertEquals('H', bytes[13], "Missing IHDR chunk in " + repoRoot.relativize(path));
+        assertEquals('D', bytes[14], "Missing IHDR chunk in " + repoRoot.relativize(path));
+        assertEquals('R', bytes[15], "Missing IHDR chunk in " + repoRoot.relativize(path));
+
+        ByteBuffer dims = ByteBuffer.wrap(bytes, 16, 8);
+        int width = dims.getInt();
+        int height = dims.getInt();
+        assertTrue(width > 0 && height > 0, "Invalid PNG dimensions (" + width + "x" + height + ") in " + path);
+        if (expectedWidth > 0) {
+            assertEquals(expectedWidth, width, "Unexpected PNG width in " + repoRoot.relativize(path));
+        }
+        if (expectedHeight > 0) {
+            assertEquals(expectedHeight, height, "Unexpected PNG height in " + repoRoot.relativize(path));
+        }
+        return bytes;
+    }
+
+    private static void assertLfOnly(Path path) throws IOException {
+        byte[] bytes = Files.readAllBytes(path);
+        for (int i = 0; i < bytes.length - 1; i++) {
+            if (bytes[i] == '\r' && bytes[i + 1] == '\n') {
+                assertFalse(true, "Expected LF line endings (found CRLF) in " + repoRoot.relativize(path));
+            }
+        }
+    }
+
     private static boolean shouldScanForLeaks(Path file) {
         Path rel = repoRoot.relativize(file);
         if (rel.getNameCount() == 1 && IGNORED_ROOT_FILES.contains(rel.getFileName().toString())) {
@@ -413,6 +652,16 @@ final class BrandLeakAndI18nTest {
             Map<String, Object> map = asMap(parsed);
             assertNotNull(map, "Expected YAML mapping at top level of " + path);
             return map;
+        }
+    }
+
+    private static List<?> loadYamlList(Path path) throws IOException {
+        Yaml yaml = new Yaml(new SafeConstructor(new LoaderOptions()));
+        try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
+            Object parsed = yaml.load(reader);
+            List<?> list = asList(parsed);
+            assertNotNull(list, "Expected YAML/JSON list at top level of " + path);
+            return list;
         }
     }
 
