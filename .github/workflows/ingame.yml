@@ -93,11 +93,10 @@ jobs:
               with urllib.request.urlopen(req, timeout=60) as resp, open(dest, "wb") as out:
                   out.write(resp.read())
 
-          builds = fetch_json(f"https://api.papermc.io/v2/projects/paper/versions/{mc_ver}/builds")["builds"]
-          latest = builds[-1]
-          paper_jar = latest["downloads"]["application"]["name"]
-          paper_url = f"https://api.papermc.io/v2/projects/paper/versions/{mc_ver}/builds/{latest['build']}/downloads/{paper_jar}"
-          print(f"Downloading Paper {mc_ver} build #{latest['build']}...")
+          builds = fetch_json(f"https://fill.papermc.io/v3/projects/paper/versions/{mc_ver}/builds")
+          latest = max(builds, key=lambda b: b.get("id", 0))
+          paper_url = latest["downloads"]["server:default"]["url"]
+          print(f"Downloading Paper {mc_ver} build #{latest['id']}...")
           download(paper_url, "test-server/paper.jar")
 
           loaders_q = urllib.parse.quote('["bukkit","spigot","paper"]')
