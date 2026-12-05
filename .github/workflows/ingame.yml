@@ -104,9 +104,13 @@ jobs:
               versions = fetch_json(f"https://api.modrinth.com/v2/project/{slug}/version?loaders={loaders_q}")
               chosen = None
               for v in versions:
-                  if mc_ver in v.get("game_versions", []):
-                      chosen = v
-                      break
+                  if mc_ver not in v.get("game_versions", []):
+                      continue
+                  # WorldEdit 7.4+ targets Java 25 (class file version 69); on JDK 21 use 7.3.x
+                  if slug == "worldedit" and v.get("version_number", "").startswith("7.4."):
+                      continue
+                  chosen = v
+                  break
               if chosen is None and versions:
                   chosen = versions[0]
               if chosen:

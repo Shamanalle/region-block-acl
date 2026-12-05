@@ -24,9 +24,11 @@ import org.bukkit.entity.Player;
  */
 public final class WorldGuardCompat {
 
-    private static final Method BV3_X = resolveVectorAccessor("x", "getBlockX");
-    private static final Method BV3_Y = resolveVectorAccessor("y", "getBlockY");
-    private static final Method BV3_Z = resolveVectorAccessor("z", "getBlockZ");
+    private static final class VectorAccessors {
+        static final Method X = resolveVectorAccessor("x", "getBlockX");
+        static final Method Y = resolveVectorAccessor("y", "getBlockY");
+        static final Method Z = resolveVectorAccessor("z", "getBlockZ");
+    }
 
     private WorldGuardCompat() {
     }
@@ -84,15 +86,15 @@ public final class WorldGuardCompat {
     }
 
     public static int x(BlockVector3 vector) {
-        return invokeVectorInt(vector, BV3_X);
+        return invokeVectorInt(vector, VectorAccessors.X);
     }
 
     public static int y(BlockVector3 vector) {
-        return invokeVectorInt(vector, BV3_Y);
+        return invokeVectorInt(vector, VectorAccessors.Y);
     }
 
     public static int z(BlockVector3 vector) {
-        return invokeVectorInt(vector, BV3_Z);
+        return invokeVectorInt(vector, VectorAccessors.Z);
     }
 
     public static void saveRegionManager(RegionManager rm, Logger logger, String context) {
@@ -152,10 +154,10 @@ public final class WorldGuardCompat {
     private static Method resolveVectorAccessor(String primaryName, String legacyName) {
         try {
             return BlockVector3.class.getMethod(primaryName);
-        } catch (NoSuchMethodException ignored) {
+        } catch (Throwable ignored) {
             try {
                 return BlockVector3.class.getMethod(legacyName);
-            } catch (NoSuchMethodException ignored2) {
+            } catch (Throwable ignored2) {
                 return null;
             }
         }
