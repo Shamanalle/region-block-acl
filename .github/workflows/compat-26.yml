@@ -23,19 +23,31 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up JDK ${{ matrix.java }}
+      - name: Set up JDK 21 (Gradle) and JDK ${{ matrix.java }} (runtime)
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: ${{ matrix.java }}
+          java-version: |
+            21
+            ${{ matrix.java }}
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Verify build and unit tests on JDK ${{ matrix.java }}
+      - name: Verify build and unit tests on JDK ${{ matrix.java }} runtime
+        env:
+          TARGET_JAVA: ${{ matrix.java }}
         run: |
           chmod +x gradlew
-          ./gradlew clean :common:test :bukkit:shadowJar --no-daemon --stacktrace
+          export JAVA_HOME="${JAVA_HOME_21_X64}"
+          if [ "${TARGET_JAVA}" = "25" ]; then
+            TEST_JAVA="${JAVA_HOME_25_X64}/bin/java"
+          else
+            TEST_JAVA="${JAVA_HOME_21_X64}/bin/java"
+          fi
+          echo "Gradle JVM: $(${JAVA_HOME}/bin/java -version 2>&1 | head -n 1)"
+          echo "Test runtime JVM: $(${TEST_JAVA} -version 2>&1 | head -n 1)"
+          ./gradlew clean :common:test :bukkit:shadowJar -PtestJavaExecutable="${TEST_JAVA}" --no-daemon --stacktrace
 
       - name: Verify classfile major version targets Java 21 (65)
         run: |
