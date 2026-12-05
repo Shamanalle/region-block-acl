@@ -1,0 +1,70 @@
+name: Spigot / CraftBukkit & 1.20.4 Compatibility Audit
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compat-bukkit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build shaded plugin JAR
+        run: |
+          chmod +x gradlew
+          ./gradlew clean :common:test :bukkit:shadowJar --stacktrace
+
+      - name: Audit Spigot isolation & 1.20.4 ABI safety
+        run: |
+          JAR=$(ls bukkit/build/libs/RegionBlockACL-*.jar | head -n 1)
+          mkdir -p /tmp/rba-spigot
+          unzip -q -o "$JAR" "com/kasper/regionblockacl/**" -d /tmp/rba-spigot
+
+          # 1. Paper Adventure classes must NEVER be referenced directly outside PaperPlatformUi / ChatInputService
+          BAD_ADV=$(find /tmp/rba-spigot -name '*.class' \
+            ! -name 'PaperPlatformUi*.class' \
+            ! -name 'ChatInputService*.class' \
+            -exec sh -c 'javap -v "$1" | grep -q "net/kyori/adventure" && echo "$1"' _ {} \;)
+          if [ -n "$BAD_ADV" ]; then
+            echo "Direct Adventure reference found in Spigot-loaded classes:"
+            echo "$BAD_ADV"
+            exit 1
+          fi
+
+          # 2. Vault Economy classes must NEVER be referenced outside VaultEconomyHook$VaultEconomyBridge
+          BAD_VAULT=$(find /tmp/rba-spigot -name '*.class' \
+            ! -name 'VaultEconomyHook$VaultEconomyBridge.class' \
+            -exec sh -c 'javap -v "$1" | grep -q "net/milkbowl/vault" && echo "$1"' _ {} \;)
+          if [ -n "$BAD_VAULT" ]; then
+            echo "Unguarded Vault reference found outside VaultEconomyBridge:"
+            echo "$BAD_VAULT"
+            exit 1
+          fi
+
+          # 3. InventoryView changed from abstract class (1.20.4) to interface (1.21+); ensure no invokeinterface calls on it
+          if javap -c -p $(find /tmp/rba-spigot -name '*.class') | grep -q "invokeinterface.*InterfaceMethod org/bukkit/inventory/InventoryView\."; then
+            echo "Found invokeinterface on org.bukkit.inventory.InventoryView (breaks MC 1.20.4)!"
+            exit 1
+          fi
+
+          # 4. Verify plugin.yml declares api-version: 1.20 and folia-supported: true
+          unzip -p "$JAR" plugin.yml | grep -q "api-version:.*1\.20"
+          unzip -p "$JAR" plugin.yml | grep -q "folia-supported: true"
+          echo "Spigot & 1.20.4–26.3 ABI audit passed."

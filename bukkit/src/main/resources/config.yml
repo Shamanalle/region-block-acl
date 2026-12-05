@@ -1,0 +1,82 @@
+# ==============================================================================
+# RegionBlockACL Configuration
+# Per-block access control & visual flags GUI for WorldGuard (1.20.4 - 26.3)
+# ==============================================================================
+
+# Language file inside plugins/RegionBlockACL/lang/<language>.yml
+# Built-in locales: en_US, ru_RU
+language: en_US
+
+storage:
+  # Backend storage type: SQLITE (recommended, WAL mode) or YAML
+  type: SQLITE
+  sqlite-file: rules.db
+  yaml-file: region-block-rules.yml
+
+worlds:
+  # Whitelist of allowed worlds. Leave empty [] to allow all worlds except blocked-worlds.
+  allowed-worlds: []
+  # Worlds where /rgblock and /rgflags are disabled.
+  blocked-worlds: []
+  # WorldGuard region IDs that cannot be edited via /rgblock or /rgflags.
+  # "__global__" is always blocked internally.
+  blocked-regions:
+    - "__global__"
+  # Extra Bukkit material names disallowed from per-block ACL rules.
+  blocked-materials: []
+  # Prevent configuring beds in Nether/End dimensions where beds explode.
+  allow-beds-only-in-normal-world: true
+
+limits:
+  # Default per-region block rule limit when a player has regionblockacl.use
+  # without an explicit regionblockacl.limit.<N> permission node.
+  default-limit: 25
+  # Sentinel limit value used for regionblockacl.limit.unlimited / bypass / op.
+  unlimited-value: 999999
+  # Maximum number of trusted players allowed on a single WHITELIST block.
+  max-whitelist-per-block: 28
+
+behavior:
+  # Automatic edit-mode timeout in seconds after last interaction.
+  edit-timeout-seconds: 300
+  # Duration of particle highlighting (/rgblock show or GUI highlight) in seconds.
+  highlight-duration-seconds: 15
+  # Double-confirmation window for /rgblock clear and Reset All in seconds.
+  clear-confirm-seconds: 5
+  # Timeout for chat prompts (whitelist add, greeting/farewell flag text) in seconds.
+  chat-input-timeout-seconds: 30
+  # Maximum allowed character length for chat text inputs.
+  max-chat-text-length: 120
+  # Cooldown in milliseconds between repeated access-denied messages per player.
+  deny-message-cooldown-ms: 1500
+  # Particle render radius in blocks when showing all nearby ruled blocks.
+  particle-radius: 32.0
+  # Particle render radius in blocks when highlighting a single focused block.
+  focused-particle-radius: 48.0
+  # Prevent non-members from taking books from lecterns marked ALLOW_ALL or WHITELIST.
+  protect-lectern-books-from-guests: true
+
+gui:
+  # Optional command executed by the player when clicking "Back" in the /rgblock list GUI.
+  # Leave empty ("") to hide the Back button.
+  block-back-command: ""
+  # Enable or disable the /rgflags visual WorldGuard flags editor.
+  flags-enabled: true
+  # Optional command executed when clicking "Back" in the /rgflags GUI (empty hides button).
+  flags-back-command: ""
+  # Optional command executed when clicking a locked flag in /rgflags (empty does nothing).
+  flags-locked-click-command: ""
+
+integrations:
+  # Enable Vault economy hook for optional per-flag costs in flags-gui.yml.
+  vault-enabled: true
+  shop-protection:
+    # Prevent modifying ACL rules on blocks belonging to chest shops.
+    enabled: true
+    quickshop-hook: true
+    chestshop-hook: true
+    # Case-insensitive first-line sign headers treated as player shops.
+    sign-shop-headers:
+      - "[Shop]"
+      - "[Buy]"
+      - "[Sell]"

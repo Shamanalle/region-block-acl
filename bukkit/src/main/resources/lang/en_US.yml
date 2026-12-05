@@ -1,0 +1,371 @@
+# ==============================================================================
+# RegionBlockACL — English (en_US) Language File (Master)
+# ==============================================================================
+# Placeholders use {key} syntax. Do not remove keys when translating.
+
+common:
+  players-only: "✖ This command can only be used by players."
+  no-permission: "✖ You do not have permission to do that."
+  world-disabled: "✖ This feature is disabled in the current world."
+  worldguard-unavailable: "✖ WorldGuard is currently unavailable."
+  reloaded: "✔ RegionBlockACL configuration, language, and rules reloaded."
+  plugin-info: "RegionBlockACL v{version} · Storage: {storage} · Rules: {rules}"
+  left-click: "LMB"
+  right-click: "RMB"
+  shift-left-click: "Shift + LMB"
+  shift-right-click: "Shift + RMB"
+  close: "Close"
+  back: "◀ Back"
+  previous-page: "◀ Page {page}"
+  next-page: "Page {page} ▶"
+  unlimited: "unlimited"
+  unknown: "Unknown"
+  hover-suggest: "Click to insert {command}"
+
+block:
+  edit-enabled-title: "Block Access Editor"
+  edit-enabled-subtitle: "Mode enabled"
+  edit-rmb-label: "RMB"
+  edit-rmb-desc: "cycle block access mode"
+  edit-shift-rmb-label: "Shift + RMB"
+  edit-shift-rmb-desc: "open block settings & whitelist GUI"
+  edit-limit-label: "Limit"
+  edit-limit-value: "{limit} blocks per region"
+  edit-actionbar: "✦ Block ACL Editor · RMB: cycle · Shift+RMB: menu · /rgblock"
+  edit-disabled: "▸ Block access editor mode disabled."
+  edit-disabled-world-change: "▸ Block access editor mode disabled after changing worlds."
+  btn-list: "Block List"
+  btn-list-hover: "Open configured blocks in this region"
+  btn-off: "Disable"
+  btn-off-hover: "Exit block access editor mode"
+  shop-protected: "✖ Shop blocks are protected separately and cannot be modified here."
+  not-configurable: "✖ Select an interactive block (chest, door, button, lever, plate, workstation, lectern)."
+  must-be-owner: "✖ This block must be inside a region where you are an owner."
+  double-block-outside-region: "✖ Both halves of a double block must be inside your region."
+  limit-reached: "✖ Block rule limit reached in region {region} ({count}/{limit})."
+  rule-reset: "▸ Reset to default region flags in {region}."
+  rule-set: "✔ Rule updated ({coords}) · {mode}"
+  rule-removed: "▸ Removed block rule at ({coords})."
+  block-no-longer-configurable: "✖ This block is no longer configurable."
+  owner-lost: "✖ You are no longer an owner of region {region}."
+  deny-owner-only: "✖ This block is locked — only the region owner can use it."
+  deny-guests: "✖ The region owner restricted guest access to this block."
+  deny-whitelist: "✖ This block is restricted to its owner and whitelisted players."
+  deny-lectern-steal: "✖ Guests may read the lectern book, but cannot take it."
+  deny-break: "✖ You cannot break a block protected by a personal lock."
+  deny-liquid: "✖ You cannot place liquid on a block protected by a personal lock."
+  deny-hopper-under: "✖ You cannot place a hopper underneath a locked block."
+  deny-hopper-into: "✖ You cannot point a hopper into a locked block."
+  deny-attach-chest-owner: "✖ You cannot attach a chest to a locked chest."
+  deny-attach-chest-protected: "✖ You cannot attach a chest to a protected chest."
+  deny-expand-chest: "✖ You cannot expand a protected double chest outside its region."
+  deny-attach-door-owner: "✖ You cannot attach a door to a locked door."
+  deny-attach-door-protected: "✖ You cannot attach a door to a protected door."
+  deny-expand-door: "✖ You cannot expand a protected double door outside its region."
+  show-enabled: "✔ Highlighting configured blocks nearby for {seconds}s."
+  show-region-enabled: "✔ Highlighting configured blocks in region {region} for {seconds}s."
+  show-focused-enabled: "✔ Highlighting block ({coords}) for {seconds}s."
+  stand-in-region-list: "✖ Stand inside your own region to open its configured blocks list."
+  stand-in-region-clear: "✖ Stand inside your own region to clear its block rules."
+  stand-in-region-trust: "✖ Stand inside your own region while looking at a block to manage its whitelist."
+  no-rules-in-region: "▸ Region {region} has no configured block rules."
+  clear-confirm: "⚠ Run /rgblock clear again within {seconds}s to remove {count} rule(s) in {region}."
+  clear-done: "✔ Cleared {count} block rule(s) in region {region}."
+  clear-shift-hint: "▸ Use Shift + LMB to clear all block rules in this region."
+  help-title: "Region Block ACL"
+  help-toggle: "toggle interactive block editor"
+  help-list: "open configured blocks GUI"
+  help-show: "highlight configured blocks"
+  help-clear: "clear all block rules in region"
+  help-trust: "manage per-block trusted players"
+
+  modes:
+    allow-all:
+      title: "Allow Everyone"
+      hint: "Guests can interact with this specific block"
+      lore:
+        - "Allows guests to open or trigger"
+        - "this specific block inside your region."
+        - "Warning: guests can take items from open containers!"
+    deny-guests:
+      title: "Deny Guests"
+      hint: "Only region owners and members may use this block"
+      lore:
+        - "Blocks guests even when the region has"
+        - "use or chest-access enabled for everyone."
+        - "Region members keep normal access."
+    owner-only:
+      title: "Owner Only"
+      hint: "Personal lock: blocked for both guests and region members"
+      lore:
+        - "Private lock for region owners only:"
+        - "inaccessible to guests and region members."
+        - "Protected from hoppers, pistons, and breaking."
+    whitelist:
+      title: "Whitelist"
+      hint: "Accessible only to owners and trusted players on this block"
+      lore:
+        - "Grant specific players access to just this block"
+        - "without adding them to the entire region."
+        - "Protected from hoppers, pistons, and breaking."
+    default:
+      title: "Default (Reset)"
+      lore:
+        - "Removes the per-block override so the block"
+        - "follows normal WorldGuard region flags."
+
+  gui:
+    list:
+      title: "Region Blocks · {region}"
+      header-title: "Blocks in {region}"
+      region-label: "Region"
+      marked-label: "Configured"
+      edit-label: "Editor mode"
+      edit-on: "enabled"
+      edit-off: "disabled"
+      header-hint:
+        - "Right-click a block in editor mode"
+        - "to cycle its access rule inside this region."
+      coords-label: "Coordinates"
+      mode-label: "Mode"
+      trusted-label: "Trusted"
+      action-edit: "configure access mode"
+      action-highlight: "highlight for {seconds}s"
+      action-remove: "remove rule"
+      empty-title: "No configured blocks yet"
+      empty-lore:
+        - "Enable editor mode and right-click any"
+        - "interactive block inside your region."
+      toggle-on-title: "Editor Mode: Active"
+      toggle-off-title: "Editor Mode"
+      status-label: "Status"
+      action-toggle-on: "enable RMB block editing"
+      action-toggle-off: "disable editor mode"
+      highlight-all-title: "Highlight All ({seconds}s)"
+      highlight-all-desc: "show particles on nearby rules"
+      clear-all-title: "Clear All Rules"
+      clear-all-count: "Rules to remove"
+      clear-all-desc: "reset every block rule in this region"
+
+    edit:
+      title: "Block Access"
+      select-mode: "select {mode}"
+      reset-action: "reset to region flags"
+      whitelist-btn-title: "Trusted Players (Whitelist)"
+      whitelist-btn-count: "Trusted players"
+      whitelist-btn-desc: "add or remove players for this block"
+      back-to-list: "open region block list"
+
+    whitelist:
+      title: "Block Whitelist"
+      header-title: "Trusted Players"
+      count-label: "Trusted"
+      add-btn-title: "Add Player by Name"
+      add-btn-desc: "type a player name in chat"
+      online-btn-title: "Quick-Add Online Player"
+      online-btn-desc: "pick from currently online players"
+      remove-action: "remove from whitelist"
+      empty-title: "Whitelist is empty"
+      empty-lore:
+        - "Only region owners can use this block"
+        - "until you add trusted players below."
+      back-to-block: "return to block settings"
+      prompt-title: "Add Trusted Player"
+      prompt-body: "Type the player name in chat (or 'cancel', {seconds}s timeout)."
+      prompt-cancel-btn: "Cancel"
+      prompt-cancel-hover: "Cancel chat input and return to the GUI"
+      prompt-cancelled: "▸ Whitelist player input cancelled."
+      added: "✔ Added {player} to this block's whitelist."
+      removed: "▸ Removed {player} from this block's whitelist."
+      already-trusted: "✖ {player} is already trusted on this block."
+      not-trusted: "✖ {player} is not on this block's whitelist."
+      player-not-found: "✖ Player '{player}' was not found."
+      limit-reached: "✖ Whitelist limit reached for this block ({count}/{limit})."
+      cannot-add-self: "✖ As a region owner, you already have full access to this block."
+      list-header: "Trusted players on ({coords}):"
+      list-empty: "▸ No players are whitelisted on this block yet."
+      look-at-block: "✖ Look directly at a configurable block within 6 blocks."
+      usage: "▸ Usage: /rgblock trust <add|remove|list> [player]"
+      online-title: "Add Online Player"
+      online-add-action: "add to block whitelist"
+
+flags:
+  disabled: "✖ The Visual Flags GUI is currently disabled."
+  no-regions-title: "Region Flags"
+  no-regions-subtitle: "No regions found"
+  no-regions-body: "You do not own any WorldGuard regions in enabled worlds yet."
+  not-owner: "✖ You are not an owner of region '{region}'."
+  region-not-found: "✖ Region '{region}' was not found in enabled worlds."
+  region-unavailable: "✖ Region '{region}' is no longer available for editing."
+  no-active-input: "▸ You do not have an active flag text input."
+  locked-click: "✖ Flag '{flag}' requires permission '{permission}'."
+  reset-all-done: "✔ Reset {count} flag(s) in region '{region}'."
+  reset-all-none: "▸ No configured flags to reset in region '{region}'."
+  default-description: "Controls the WorldGuard '{flag}' flag in this region."
+
+  input:
+    prompt-title: "Edit Flag Text"
+    prompt-body: "Type the text in chat as one message (up to {max} chars, {seconds}s timeout)."
+    prompt-title-hint-label: "Two lines"
+    prompt-title-hint-desc: "separate title and subtitle with |"
+    cancel-btn: "Cancel"
+    cancel-hover: "Cancel text input and return to the flags editor"
+    cancel-keyword: "cancel"
+    cancelled: "▸ Cancelled text input for flag '{flag}'."
+    timeout: "▸ Text input for flag '{flag}' timed out."
+    empty: "✖ Text is empty after filtering invalid characters."
+    updated: "✔ Updated flag '{flag}' for region '{region}'."
+
+  economy:
+    not-enough: "✖ You need {cost} to update '{flag}'."
+    withdraw-failed: "✖ Payment of {cost} for '{flag}' failed."
+    charged: "▸ Paid {cost} for updating '{flag}'."
+    charged-reset-all: "▸ Paid {cost} to reset {count} flag(s)."
+
+  state:
+    allow: "Allowed"
+    deny: "Denied"
+    default: "Default"
+    unset: "Not set"
+    inherited: "Inherited · {parent}"
+
+  weather:
+    clear: "Clear"
+    rain: "Rain"
+    thunder: "Thunderstorm"
+
+  time:
+    morning: "Morning (07:00)"
+    noon: "Noon (12:00)"
+    sunset: "Sunset (18:30)"
+    midnight: "Midnight (00:00)"
+    custom: "Custom ({ticks} ticks)"
+
+  gui:
+    editor-title: "Region Flags · {region}"
+    selector-title: "Select Region"
+    region-header-title: "Region · {region}"
+    region-label: "Region"
+    world-label: "World"
+    available-label: "Available flags"
+    available-value: "{unlocked} / {total}"
+    volume-label: "Volume"
+    volume-value: "{volume} blocks"
+    action-region-info: "view region info (/rg info)"
+    action-switch-region: "switch region ({count})"
+    state-label: "Status"
+    flag-label: "Flag"
+    permission-label: "Permission"
+    cost-label: "Cost"
+    cost-free-bypass: "Free (bypass)"
+    locked-lore: "✖ Requires: {permission}"
+    locked-action: "view unlock info"
+    action-state-toggle: "toggle (Allow / Deny)"
+    action-weather-cycle: "cycle weather (Clear → Rain → Thunder)"
+    action-time-cycle: "cycle time preset"
+    action-text-input: "enter text in chat"
+    action-reset-default: "reset to default"
+    action-clear-text: "clear text"
+    reset-all-title: "Reset All Flags"
+    reset-all-confirm-title: "Confirm Flag Reset"
+    reset-all-lore:
+      - "Resets all flags you have permission for"
+      - "back to their WorldGuard defaults."
+    reset-all-confirm-lore:
+      - "⚠ Click again within {seconds}s"
+      - "to confirm resetting all configured flags!"
+    reset-all-action: "reset configured flags"
+    back-desc: "return to previous menu"
+    back-to-regions-desc: "back to your regions"
+    close-desc: "close menu"
+    selector-header-title: "Your Regions ({count})"
+    selector-header-lore:
+      - "Choose the region whose WorldGuard flags"
+      - "you want to edit right now."
+    selector-center-label: "Center"
+    selector-center-value: "X {x}, Z {z}"
+    selector-configured-label: "Configured flags"
+    selector-configured-value: "{configured} / {total}"
+    selector-open-action: "open flag editor"
+    prev-page-desc: "previous regions"
+    next-page-desc: "next regions"
+
+  items:
+    pvp:
+      name: "PvP Combat"
+      description: "Player-versus-player combat inside region borders"
+    use:
+      name: "Doors & Mechanisms"
+      description: "Guest interaction with doors, buttons, levers, and gates"
+    chest-access:
+      name: "Chest & Container Access"
+      description: "Allow guests to open chests, barrels, and furnaces"
+    creeper-explosion:
+      name: "Creeper Explosions"
+      description: "Block damage caused by creeper blasts"
+    tnt:
+      name: "TNT Explosions"
+      description: "TNT detonation and block damage inside the region"
+    lighter:
+      name: "Flint & Steel"
+      description: "Igniting blocks with flint and steel or fire charges"
+    fire-spread:
+      name: "Fire Spread"
+      description: "Spread of fire across flammable blocks and leaves"
+    leaf-decay:
+      name: "Leaf Decay"
+      description: "Natural decay of leaves without nearby logs"
+    vehicle-place:
+      name: "Vehicle Placement"
+      description: "Placing boats and minecarts inside the region"
+    ice-melt:
+      name: "Ice Melting"
+      description: "Melting of ice blocks near light sources"
+    ice-form:
+      name: "Ice Formation"
+      description: "Water freezing naturally into ice blocks"
+    coral-fade:
+      name: "Coral Drying"
+      description: "Coral blocks dying and turning dead out of water"
+    enderman-grief:
+      name: "Enderman Griefing"
+      description: "Endermen picking up or placing blocks in the region"
+    snowman-trails:
+      name: "Snow Golem Trails"
+      description: "Snow layers created under walking snow golems"
+    greeting:
+      name: "Chat Greeting"
+      description: "Chat message displayed when entering the region"
+    farewell:
+      name: "Chat Farewell"
+      description: "Chat message displayed when leaving the region"
+    snow-fall:
+      name: "Snowfall Accumulation"
+      description: "Snow layers forming naturally during snowfall"
+    snow-melt:
+      name: "Snow Melting"
+      description: "Melting of snow cover near light sources"
+    vine-growth:
+      name: "Vine & Kelp Growth"
+      description: "Natural growth of vines, kelp, and berries"
+    mycelium-spread:
+      name: "Mycelium Spread"
+      description: "Mycelium spreading onto adjacent dirt blocks"
+    grass-spread:
+      name: "Grass Spread"
+      description: "Grass spreading naturally onto adjacent dirt"
+    weather-lock:
+      name: "Personal Weather"
+      description: "Lock client weather inside region boundaries"
+    time-lock:
+      name: "Personal Time"
+      description: "Lock time of day inside region boundaries"
+    copper-fade:
+      name: "Copper Oxidation"
+      description: "Gradual weathering and oxidation of copper blocks"
+    greeting-title:
+      name: "Entry Screen Title"
+      description: "Large on-screen title shown when entering the region"
+    farewell-title:
+      name: "Exit Screen Title"
+      description: "Large on-screen title shown when leaving the region"

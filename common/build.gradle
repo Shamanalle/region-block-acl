@@ -1,0 +1,10 @@
+dependencies {
+    compileOnly 'org.xerial:sqlite-jdbc:3.47.2.0'
+    compileOnly 'org.yaml:snakeyaml:2.2'
+
+    testImplementation 'org.xerial:sqlite-jdbc:3.47.2.0'
+    testImplementation 'org.yaml:snakeyaml:2.2'
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}

@@ -1,0 +1,62 @@
+name: RegionBlockACL
+version: '${version}'
+main: com.kasper.regionblockacl.RegionBlockAclPlugin
+api-version: '1.20'
+folia-supported: true
+author: Shamanalle
+description: Per-block access control for WorldGuard regions with anti-bypass protection, per-block whitelists, and configurable visual flags GUI.
+
+depend:
+  - WorldGuard
+
+softdepend:
+  - Vault
+  - QuickShop-Hikari
+  - QuickShop
+  - ChestShop
+
+commands:
+  rgblock:
+    description: Configure per-block access rules inside your WorldGuard regions.
+    usage: /<command> [on|off|toggle|list|show|clear|trust|help]
+    aliases:
+      - blockacl
+      - rba
+  rgflags:
+    description: Open the visual WorldGuard region flags editor.
+    usage: /<command> [region|cancel]
+    aliases:
+      - regionflags
+      - rflags
+  regionblockacl:
+    description: Administrative commands for RegionBlockACL.
+    usage: /<command> <reload|info>
+    permission: regionblockacl.admin
+    aliases:
+      - rbaadmin
+
+permissions:
+  regionblockacl.use:
+    description: Allows using /rgblock to configure per-block ACL rules in owned regions.
+    default: true
+  regionblockacl.flags:
+    description: Allows opening the /rgflags visual WorldGuard flags editor.
+    default: true
+  regionblockacl.flag.*:
+    description: Grants access to edit all configured flags in /rgflags.
+    default: op
+  regionblockacl.limit.unlimited:
+    description: Removes per-region block rule limits for /rgblock.
+    default: op
+  regionblockacl.bypass:
+    description: Bypasses per-block ACL restrictions and ownership checks.
+    default: op
+  regionblockacl.admin:
+    description: Grants full administrative control over RegionBlockACL (/regionblockacl reload|info).
+    default: op
+    children:
+      regionblockacl.bypass: true
+      regionblockacl.use: true
+      regionblockacl.flags: true
+      regionblockacl.flag.*: true
+      regionblockacl.limit.unlimited: true

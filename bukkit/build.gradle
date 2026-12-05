@@ -1,0 +1,50 @@
+plugins {
+    id 'com.gradleup.shadow' version '8.3.6'
+}
+
+dependencies {
+    implementation project(':common')
+
+    compileOnly 'io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT'
+    compileOnly('com.sk89q.worldguard:worldguard-bukkit:7.0.9') {
+        exclude group: 'org.bukkit'
+        exclude group: 'org.spigotmc'
+        exclude group: 'io.papermc.paper'
+    }
+    compileOnly('com.sk89q.worldedit:worldedit-bukkit:7.2.15') {
+        exclude group: 'org.bukkit'
+        exclude group: 'org.spigotmc'
+        exclude group: 'io.papermc.paper'
+    }
+    compileOnly('com.github.MilkBowl:VaultAPI:1.7.1') {
+        exclude group: 'org.bukkit'
+    }
+    compileOnly 'org.xerial:sqlite-jdbc:3.47.2.0'
+    compileOnly 'org.yaml:snakeyaml:2.2'
+}
+
+tasks.named('processResources') {
+    def props = [version: project.version.toString()]
+    inputs.properties(props)
+    filteringCharset = 'UTF-8'
+    filesMatching('plugin.yml') {
+        expand(props)
+    }
+}
+
+tasks.named('jar') {
+    archiveClassifier.set('thin')
+}
+
+tasks.named('shadowJar') {
+    archiveBaseName.set('RegionBlockACL')
+    archiveClassifier.set('')
+    archiveVersion.set(project.version.toString())
+    dependencies {
+        include(project(':common'))
+    }
+}
+
+tasks.named('build') {
+    dependsOn tasks.named('shadowJar')
+}

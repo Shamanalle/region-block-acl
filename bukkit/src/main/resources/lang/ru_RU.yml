@@ -1,0 +1,371 @@
+# ==============================================================================
+# RegionBlockACL — Русский (ru_RU) файл локализации
+# ==============================================================================
+# Плейсхолдеры используют формат {key}. Сохраняйте все ключи при редактировании.
+
+common:
+  players-only: "✖ Эта команда доступна только игрокам в игре."
+  no-permission: "✖ У вас недостаточно прав для этого действия."
+  world-disabled: "✖ Эта функция отключена в текущем мире."
+  worldguard-unavailable: "✖ Модуль регионов WorldGuard сейчас недоступен."
+  reloaded: "✔ Конфигурация, локализация и правила RegionBlockACL перезагружены."
+  plugin-info: "RegionBlockACL v{version} · Хранилище: {storage} · Правил: {rules}"
+  left-click: "ЛКМ"
+  right-click: "ПКМ"
+  shift-left-click: "Shift + ЛКМ"
+  shift-right-click: "Shift + ПКМ"
+  close: "Закрыть"
+  back: "◀ Назад"
+  previous-page: "◀ Страница {page}"
+  next-page: "Страница {page} ▶"
+  unlimited: "безлимит"
+  unknown: "Неизвестно"
+  hover-suggest: "Нажмите, чтобы подставить {command}"
+
+block:
+  edit-enabled-title: "Разметка блоков"
+  edit-enabled-subtitle: "Режим включён"
+  edit-rmb-label: "ПКМ"
+  edit-rmb-desc: "сменить режим доступа к блоку"
+  edit-shift-rmb-label: "Shift + ПКМ"
+  edit-shift-rmb-desc: "открыть меню блока и белый список"
+  edit-limit-label: "Лимит"
+  edit-limit-value: "{limit} блоков на регион"
+  edit-actionbar: "✦ Разметка блоков · ПКМ — режим · Shift+ПКМ — меню · /rgblock"
+  edit-disabled: "▸ Режим разметки блоков региона выключен."
+  edit-disabled-world-change: "▸ Режим разметки блоков отключён при смене мира."
+  btn-list: "Список блоков"
+  btn-list-hover: "Открыть список настроенных блоков региона"
+  btn-off: "Выключить"
+  btn-off-hover: "Выйти из режима разметки блоков"
+  shop-protected: "✖ Блоки магазинов защищаются отдельно — их нельзя изменять здесь."
+  not-configurable: "✖ Выберите интерактивный блок (сундук, дверь, кнопка, рычаг, плита, станок, кафедра)."
+  must-be-owner: "✖ Этот блок должен находиться внутри региона, где вы являетесь владельцем."
+  double-block-outside-region: "✖ Весь двойной блок должен находиться внутри вашего региона."
+  limit-reached: "✖ Достигнут лимит отмеченных блоков в регионе {region} ({count}/{limit})."
+  rule-reset: "▸ Сброшено к обычным флагам региона {region}."
+  rule-set: "✔ Правило обновлено ({coords}) · {mode}"
+  rule-removed: "▸ Правило для блока ({coords}) удалено."
+  block-no-longer-configurable: "✖ Этот блок больше нельзя настроить."
+  owner-lost: "✖ У вас больше нет прав владельца на регион {region}."
+  deny-owner-only: "✖ Этот блок закрыт личным замком — доступ только у владельца региона."
+  deny-guests: "✖ Владелец региона ограничил гостям доступ к этому блоку."
+  deny-whitelist: "✖ Доступ к этому блоку открыт только владельцу и доверенным игрокам."
+  deny-lectern-steal: "✖ Гости могут читать книгу на кафедре, но не забирать её."
+  deny-break: "✖ Нельзя сломать блок, защищённый личным замком."
+  deny-liquid: "✖ Нельзя разливать жидкость на блок с личным замком."
+  deny-hopper-under: "✖ Нельзя ставить воронку под защищённый блок."
+  deny-hopper-into: "✖ Нельзя направлять воронку в защищённый блок."
+  deny-attach-chest-owner: "✖ Нельзя присоединять сундук к запертому сундуку."
+  deny-attach-chest-protected: "✖ Нельзя присоединять сундук к защищённому сундуку."
+  deny-expand-chest: "✖ Нельзя расширять защищённый двойной сундук за пределы региона."
+  deny-attach-door-owner: "✖ Нельзя пристраивать дверь к запертой двери."
+  deny-attach-door-protected: "✖ Нельзя пристраивать дверь к защищённой двери."
+  deny-expand-door: "✖ Нельзя расширять защищённую двойную дверь за пределы региона."
+  show-enabled: "✔ Настроенные блоки вокруг вас подсвечены на {seconds} сек."
+  show-region-enabled: "✔ Настроенные блоки региона {region} подсвечены на {seconds} сек."
+  show-focused-enabled: "✔ Блок ({coords}) подсвечен на {seconds} сек."
+  stand-in-region-list: "✖ Встаньте внутрь своего региона, чтобы открыть список его блоков."
+  stand-in-region-clear: "✖ Встаньте внутрь своего региона, чтобы очистить его правила."
+  stand-in-region-trust: "✖ Встаньте внутрь своего региона и смотрите на блок, чтобы управлять белым списком."
+  no-rules-in-region: "▸ В регионе {region} нет настроенных блоков."
+  clear-confirm: "⚠ Введите /rgblock clear ещё раз в течение {seconds} сек., чтобы удалить {count} правил(а) в регионе {region}."
+  clear-done: "✔ Сброшено правил блоков в регионе {region}: {count}."
+  clear-shift-hint: "▸ Для сброса всех правил региона используйте Shift + ЛКМ."
+  help-title: "Доступ к блокам региона"
+  help-toggle: "включить или выключить режим разметки"
+  help-list: "открыть список блоков региона"
+  help-show: "подсветить настроенные блоки"
+  help-clear: "сбросить все правила блоков в регионе"
+  help-trust: "управление доверенными игроками блока"
+
+  modes:
+    allow-all:
+      title: "Открыть всем"
+      hint: "Гости могут использовать этот конкретный блок"
+      lore:
+        - "Гости смогут нажимать и открывать"
+        - "именно этот блок внутри региона."
+        - "Внимание: из открытых сундуков можно забирать вещи!"
+    deny-guests:
+      title: "Закрыть от гостей"
+      hint: "Доступ только владельцу и участникам региона"
+      lore:
+        - "Блокирует гостей, даже если на всём регионе"
+        - "открыты флаги use или chest-access."
+        - "Участники региона сохраняют доступ."
+    owner-only:
+      title: "Только владелец"
+      hint: "Личный замок: недоступно даже участникам региона"
+      lore:
+        - "Личный замок владельца региона:"
+        - "недоступно ни гостям, ни участникам."
+        - "Защита от воронок, поршней и слома."
+    whitelist:
+      title: "Белый список"
+      hint: "Доступ только владельцу и доверенным игрокам этого блока"
+      lore:
+        - "Выдайте доступ к одному блоку нужным игрокам,"
+        - "не добавляя их в участники всего региона."
+        - "Защита от воронок, поршней и слома."
+    default:
+      title: "По умолчанию (сбросить)"
+      lore:
+        - "Убирает особое правило: блок снова подчиняется"
+        - "стандартным флагам региона WorldGuard."
+
+  gui:
+    list:
+      title: "Блоки региона · {region}"
+      header-title: "Блоки региона {region}"
+      region-label: "Регион"
+      marked-label: "Отмечено"
+      edit-label: "Разметка"
+      edit-on: "включена"
+      edit-off: "выключена"
+      header-hint:
+        - "ПКМ по блоку в режиме разметки"
+        - "переключает его режим доступа в регионе."
+      coords-label: "Координаты"
+      mode-label: "Режим"
+      trusted-label: "Доверенные"
+      action-edit: "выбрать режим доступа"
+      action-highlight: "подсветить на {seconds} сек."
+      action-remove: "удалить правило"
+      empty-title: "Пока нет отмеченных блоков"
+      empty-lore:
+        - "Включите режим разметки и нажмите ПКМ"
+        - "по нужному интерактивному блоку в регионе."
+      toggle-on-title: "Разметка: включена"
+      toggle-off-title: "Режим разметки"
+      status-label: "Статус"
+      action-toggle-on: "включить разметку ПКМ"
+      action-toggle-off: "выключить разметку"
+      highlight-all-title: "Подсветить все ({seconds} сек.)"
+      highlight-all-desc: "показать частицами блоки вокруг"
+      clear-all-title: "Сбросить все правила"
+      clear-all-count: "Будет удалено"
+      clear-all-desc: "очистить все правила блоков региона"
+
+    edit:
+      title: "Настройка блока"
+      select-mode: "выбрать «{mode}»"
+      reset-action: "сбросить к флагам региона"
+      whitelist-btn-title: "Доверенные игроки (Белый список)"
+      whitelist-btn-count: "Доверенных"
+      whitelist-btn-desc: "добавить или убрать игроков для этого блока"
+      back-to-list: "открыть список блоков региона"
+
+    whitelist:
+      title: "Белый список блока"
+      header-title: "Доверенные игроки"
+      count-label: "Доверенных"
+      add-btn-title: "Добавить по нику"
+      add-btn-desc: "ввести ник игрока в чат"
+      online-btn-title: "Выбрать из онлайн-игроков"
+      online-btn-desc: "быстрое добавление игрока на сервере"
+      remove-action: "удалить из белого списка"
+      empty-title: "Белый список пуст"
+      empty-lore:
+        - "Пока блок открыт только владельцам региона,"
+        - "пока вы не добавите доверенных игроков ниже."
+      back-to-block: "вернуться к настройке блока"
+      prompt-title: "Добавление доверенного игрока"
+      prompt-body: "Напишите ник игрока в чат (или 'cancel', {seconds} сек.)."
+      prompt-cancel-btn: "Отмена"
+      prompt-cancel-hover: "Отменить ввод и вернуться в меню"
+      prompt-cancelled: "▸ Добавление игрока в белый список отменено."
+      added: "✔ Игрок {player} добавлен в белый список этого блока."
+      removed: "▸ Игрок {player} удалён из белого списка этого блока."
+      already-trusted: "✖ Игрок {player} уже есть в белом списке этого блока."
+      not-trusted: "✖ Игрока {player} нет в белом списке этого блока."
+      player-not-found: "✖ Игрок «{player}» не найден."
+      limit-reached: "✖ Достигнут лимит доверенных игроков на блок ({count}/{limit})."
+      cannot-add-self: "✖ Как владелец региона, вы уже имеете полный доступ к этому блоку."
+      list-header: "Доверенные игроки для ({coords}):"
+      list-empty: "▸ В белом списке этого блока пока никого нет."
+      look-at-block: "✖ Посмотрите прямо на настраиваемый блок в пределах 6 блоков."
+      usage: "▸ Использование: /rgblock trust <add|remove|list> [игрок]"
+      online-title: "Выбор онлайн-игрока"
+      online-add-action: "добавить в белый список блока"
+
+flags:
+  disabled: "✖ Визуальный редактор флагов сейчас отключён."
+  no-regions-title: "Флаги региона"
+  no-regions-subtitle: "Регионы не найдены"
+  no-regions-body: "У вас пока нет собственных регионов WorldGuard в разрешённых мирах."
+  not-owner: "✖ Вы не являетесь владельцем региона «{region}»."
+  region-not-found: "✖ Регион «{region}» не найден в разрешённых мирах."
+  region-unavailable: "✖ Регион «{region}» больше недоступен для редактирования."
+  no-active-input: "▸ Активного ввода текста для флага сейчас нет."
+  locked-click: "✖ Для флага «{flag}» требуется право «{permission}»."
+  reset-all-done: "✔ Сброшено флагов для региона «{region}»: {count}."
+  reset-all-none: "▸ В регионе «{region}» нет настроенных флагов для сброса."
+  default-description: "Управляет флагом WorldGuard «{flag}» в этом регионе."
+
+  input:
+    prompt-title: "Настройка текста флага"
+    prompt-body: "Напишите текст в чат одним сообщением (до {max} симв., {seconds} сек.)."
+    prompt-title-hint-label: "Две строки"
+    prompt-title-hint-desc: "разделите заголовок и подзаголовок знаком |"
+    cancel-btn: "Отмена"
+    cancel-hover: "Отменить ввод и вернуться в редактор флагов"
+    cancel-keyword: "отмена"
+    cancelled: "▸ Настройка флага «{flag}» отменена."
+    timeout: "▸ Время ввода текста для флага «{flag}» истекло."
+    empty: "✖ Текст пуст после фильтрации недопустимых символов."
+    updated: "✔ Флаг «{flag}» для региона «{region}» обновлён."
+
+  economy:
+    not-enough: "✖ Недостаточно средств: нужно {cost} для изменения «{flag}»."
+    withdraw-failed: "✖ Не удалось списать {cost} за изменение «{flag}»."
+    charged: "▸ Списано {cost} за изменение флага «{flag}»."
+    charged-reset-all: "▸ Списано {cost} за сброс {count} флагов."
+
+  state:
+    allow: "Разрешено"
+    deny: "Запрещено"
+    default: "По умолчанию"
+    unset: "Не задано"
+    inherited: "От родителя · {parent}"
+
+  weather:
+    clear: "Ясно"
+    rain: "Дождь"
+    thunder: "Гроза"
+
+  time:
+    morning: "Утро (07:00)"
+    noon: "Полдень (12:00)"
+    sunset: "Закат (18:30)"
+    midnight: "Полночь (00:00)"
+    custom: "Своё ({ticks} тик.)"
+
+  gui:
+    editor-title: "Флаги региона · {region}"
+    selector-title: "Выбор региона"
+    region-header-title: "Регион · {region}"
+    region-label: "Регион"
+    world-label: "Мир"
+    available-label: "Доступно флагов"
+    available-value: "{unlocked} из {total}"
+    volume-label: "Объём"
+    volume-value: "{volume} бл."
+    action-region-info: "сведения о регионе (/rg info)"
+    action-switch-region: "сменить регион ({count})"
+    state-label: "Состояние"
+    flag-label: "Флаг"
+    permission-label: "Право"
+    cost-label: "Стоимость"
+    cost-free-bypass: "Бесплатно (обход)"
+    locked-lore: "✖ Требуется право: {permission}"
+    locked-action: "узнать как открыть"
+    action-state-toggle: "переключить (Разрешить / Запретить)"
+    action-weather-cycle: "сменить погоду (Ясно → Дождь → Гроза)"
+    action-time-cycle: "сменить время суток"
+    action-text-input: "ввести текст в чат"
+    action-reset-default: "сбросить по умолчанию"
+    action-clear-text: "очистить текст"
+    reset-all-title: "Сбросить все флаги"
+    reset-all-confirm-title: "Подтвердить сброс флагов"
+    reset-all-lore:
+      - "Вернёт все доступные вам флаги этого"
+      - "региона к значениям по умолчанию."
+    reset-all-confirm-lore:
+      - "⚠ Нажмите ещё раз в течение {seconds} сек.,"
+      - "чтобы подтвердить полный сброс!"
+    reset-all-action: "сбросить настроенные флаги"
+    back-desc: "вернуться в предыдущее меню"
+    back-to-regions-desc: "к списку ваших регионов"
+    close-desc: "закрыть меню"
+    selector-header-title: "Ваши регионы ({count})"
+    selector-header-lore:
+      - "Выберите регион, флаги которого"
+      - "вы хотите настроить прямо сейчас."
+    selector-center-label: "Центр"
+    selector-center-value: "X {x}, Z {z}"
+    selector-configured-label: "Настроено флагов"
+    selector-configured-value: "{configured} из {total}"
+    selector-open-action: "открыть редактор флагов"
+    prev-page-desc: "предыдущие регионы"
+    next-page-desc: "следующие регионы"
+
+  items:
+    pvp:
+      name: "PvP в регионе"
+      description: "Бой между игроками внутри границ региона"
+    use:
+      name: "Механизмы и двери"
+      description: "Кнопки, рычаги, двери и калитки для гостей"
+    chest-access:
+      name: "Доступ к сундукам"
+      description: "Открытие сундуков, бочек и печей гостями"
+    creeper-explosion:
+      name: "Взрывы криперов"
+      description: "Разрушение блоков от взрывов криперов"
+    tnt:
+      name: "Динамит (ТНТ)"
+      description: "Подрыв и урон постройкам от динамита"
+    lighter:
+      name: "Огниво"
+      description: "Поджог блоков зажигалкой внутри региона"
+    fire-spread:
+      name: "Распространение огня"
+      description: "Переход пламени по дереву и листве"
+    leaf-decay:
+      name: "Опадание листвы"
+      description: "Естественное осыпание листвы без брёвен"
+    vehicle-place:
+      name: "Установка транспорта"
+      description: "Размещение лодок и вагонеток гостями"
+    ice-melt:
+      name: "Таяние льда"
+      description: "Таяние льда рядом с источниками света"
+    ice-form:
+      name: "Замерзание воды"
+      description: "Образование льда на открытой воде"
+    coral-fade:
+      name: "Выцветание кораллов"
+      description: "Засыхание кораллов вне воды"
+    enderman-grief:
+      name: "Кража блоков эндерменами"
+      description: "Подбор и перенос блоков эндерменами"
+    snowman-trails:
+      name: "След снеговиков"
+      description: "Снежный след под снежными големами"
+    greeting:
+      name: "Приветствие в чате"
+      description: "Сообщение в чат при входе в регион"
+    farewell:
+      name: "Прощание в чате"
+      description: "Сообщение в чат при выходе из региона"
+    snow-fall:
+      name: "Выпадение снега"
+      description: "Появление снежных слоёв при снегопаде"
+    snow-melt:
+      name: "Таяние снега"
+      description: "Таяние снежного покрова от света"
+    vine-growth:
+      name: "Рост лозы и лиан"
+      description: "Разрастание лиан, ламинарии и ягод"
+    mycelium-spread:
+      name: "Разрастание мицелия"
+      description: "Переход мицелия на соседнюю землю"
+    grass-spread:
+      name: "Разрастание травы"
+      description: "Переход травяного дёрна на землю"
+    weather-lock:
+      name: "Своя погода"
+      description: "Персональная погода внутри границ региона"
+    time-lock:
+      name: "Фиксация времени"
+      description: "Фиксированное время суток внутри региона"
+    copper-fade:
+      name: "Окисление меди"
+      description: "Постепенное позеленение медных блоков"
+    greeting-title:
+      name: "Экранный титр входа"
+      description: "Крупный заголовок по центру экрана при входе"
+    farewell-title:
+      name: "Экранный титр выхода"
+      description: "Крупный заголовок по центру экрана при выходе"

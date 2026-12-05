@@ -1,0 +1,62 @@
+name: Minecraft 26.x & Future JVM Compatibility
+
+on:
+  push:
+    branches: [ main ]
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compat-26:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        java: [ '21', '25' ]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK ${{ matrix.java }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Verify build and unit tests on JDK ${{ matrix.java }}
+        run: |
+          chmod +x gradlew
+          ./gradlew clean :common:test :bukkit:shadowJar --stacktrace
+
+      - name: Verify classfile major version targets Java 21 (65)
+        run: |
+          JAR=$(ls bukkit/build/libs/RegionBlockACL-*.jar | head -n 1)
+          mkdir -p /tmp/rba-check
+          unzip -q -o "$JAR" "com/kasper/regionblockacl/RegionBlockAclPlugin.class" -d /tmp/rba-check
+          MAJOR=$(javap -v /tmp/rba-check/com/kasper/regionblockacl/RegionBlockAclPlugin.class | awk '/major version:/ {print $3}')
+          echo "Detected bytecode major version: $MAJOR"
+          test "$MAJOR" -eq 65
+
+      - name: Verify Copper Chest & 1.21.9–26.3 version-safe reflection guards
+        run: |
+          JAR=$(ls bukkit/build/libs/RegionBlockACL-*.jar | head -n 1)
+          mkdir -p /tmp/rba-classes
+          unzip -q -o "$JAR" "com/kasper/regionblockacl/**" -d /tmp/rba-classes
+          # Ensure no hard references to Sound enum constants (removed/converted to interface in 1.21.3+/26.x)
+          if javap -c -p $(find /tmp/rba-classes -name '*.class') | grep -q "Lorg/bukkit/Sound;"; then
+            echo "Found hard org.bukkit.Sound enum reference! Use string sound keys via VersionCompat.playSound instead."
+            exit 1
+          fi
+          # Ensure no hard references to Tag.COPPER_CHESTS or Tag.WOODEN_SHELVES fields (must be reflection-guarded)
+          if javap -c -p $(find /tmp/rba-classes -name '*.class') | grep -E "Tag\.(COPPER_CHESTS|COPPER_GOLEM_STATUES|WOODEN_SHELVES)"; then
+            echo "Found unguarded 1.21.9+ Tag field reference! Use VersionCompat reflection helpers instead."
+            exit 1
+          fi
+          echo "26.x forward-compatibility bytecode audit passed."

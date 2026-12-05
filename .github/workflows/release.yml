@@ -1,0 +1,72 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v1.0.0)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Resolve release version
+        id: meta
+        run: |
+          TAG="${{ inputs.tag || github.ref_name }}"
+          VERSION="${TAG#v}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Run tests and build shaded JAR
+        run: |
+          chmod +x gradlew
+          ./gradlew clean :common:test :bukkit:shadowJar -Pplugin_version="${{ steps.meta.outputs.version }}" --stacktrace
+
+      - name: Generate SHA-256 checksum and release notes
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          JAR="bukkit/build/libs/RegionBlockACL-${VERSION}.jar"
+          test -f "$JAR"
+          sha256sum "$JAR" > "${JAR}.sha256"
+
+          python3 - << 'PYEOF'
+          import os, re
+          version = os.environ["VERSION"]
+          text = open("CHANGELOG.md", encoding="utf-8").read()
+          pattern = rf"^## \[{re.escape(version)}\][^\n]*\n(.*?)(?=\n## \[|\Z)"
+          match = re.search(pattern, text, re.S | re.M)
+          notes = match.group(1).strip() if match else f"Release v{version} of RegionBlockACL."
+          with open("release-notes.md", "w", encoding="utf-8") as f:
+              f.write(notes + "\n")
+          PYEOF
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: RegionBlockACL ${{ steps.meta.outputs.tag }}
+          body_path: release-notes.md
+          files: |
+            bukkit/build/libs/RegionBlockACL-${{ steps.meta.outputs.version }}.jar
+            bukkit/build/libs/RegionBlockACL-${{ steps.meta.outputs.version }}.jar.sha256

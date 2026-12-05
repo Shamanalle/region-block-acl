@@ -1,0 +1,125 @@
+{
+  "project": "RegionBlockACL",
+  "slug": "region-block-acl",
+  "author": "Shamanalle",
+  "license": "MIT",
+  "artifact": "bukkit/build/libs/RegionBlockACL-${version}.jar",
+  "minecraft_versions": [
+    "1.20.4",
+    "1.20.6",
+    "1.21",
+    "1.21.1",
+    "1.21.3",
+    "1.21.4",
+    "1.21.5",
+    "1.21.8",
+    "1.21.9",
+    "1.21.10",
+    "1.21.11",
+    "26.1",
+    "26.2",
+    "26.3"
+  ],
+  "loaders": [
+    "paper",
+    "spigot",
+    "purpur",
+    "folia"
+  ],
+  "modrinth": {
+    "slug": "region-block-acl",
+    "project_id": "",
+    "version_type": "release",
+    "loaders": [
+      "paper",
+      "spigot",
+      "purpur",
+      "folia"
+    ],
+    "game_versions": [
+      "1.20.4",
+      "1.20.6",
+      "1.21",
+      "1.21.1",
+      "1.21.3",
+      "1.21.4",
+      "1.21.5",
+      "1.21.8",
+      "1.21.9",
+      "1.21.10",
+      "1.21.11",
+      "26.1",
+      "26.2",
+      "26.3"
+    ],
+    "dependencies": [
+      {
+        "slug": "worldguard",
+        "dependency_type": "required"
+      },
+      {
+        "slug": "vault",
+        "dependency_type": "optional"
+      }
+    ]
+  },
+  "curseforge_plugin": {
+    "slug": "region-block-acl",
+    "project_id": "",
+    "release_type": "release",
+    "loaders": [
+      "Paper",
+      "Spigot",
+      "Purpur",
+      "Folia"
+    ],
+    "game_versions": [
+      "1.20.4",
+      "1.20.6",
+      "1.21",
+      "1.21.1",
+      "1.21.3",
+      "1.21.4",
+      "1.21.5",
+      "1.21.8",
+      "1.21.9",
+      "1.21.10",
+      "1.21.11",
+      "26.1",
+      "26.2",
+      "26.3"
+    ],
+    "relations": {
+      "required": [
+        "worldguard"
+      ],
+      "optional": [
+        "vault"
+      ]
+    }
+  },
+  "hangar": {
+    "owner": "Shamanalle",
+    "slug": "RegionBlockACL",
+    "channel": "Release",
+    "platforms": {
+      "PAPER": [
+        "1.20.4-26.3"
+      ]
+    },
+    "dependencies": {
+      "PAPER": [
+        {
+          "name": "WorldGuard",
+          "required": true,
+          "externalUrl": "https://enginehub.org/worldguard"
+        },
+        {
+          "name": "Vault",
+          "required": false,
+          "externalUrl": "https://www.spigotmc.org/resources/vault.34315/"
+        }
+      ]
+    }
+  }
+}

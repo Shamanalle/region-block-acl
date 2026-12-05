@@ -1,0 +1,235 @@
+# ==============================================================================
+# RegionBlockACL — Visual WorldGuard Flags GUI (/rgflags)
+# ==============================================================================
+# Configure which WorldGuard flags players can toggle in the 54-slot GUI, their
+# slot positions, icons, permission nodes, and optional Vault economy costs.
+#
+# Reserved navigation slots (cannot be assigned to flags):
+#   4  - Region summary / region switcher
+#   45 - Back button (if flags-gui.back-command is configured, or back to list)
+#   49 - Close button
+#   reset-all-slot (default 43) - Reset all configured flags (double-click)
+#
+# Supported kinds:
+#   STATE   - WorldGuard StateFlag (ALLOW / DENY / reset to default)
+#   WEATHER - WorldGuard weather-lock flag (CLEAR / RAIN / THUNDER / reset)
+#   TIME    - WorldGuard time-lock flag (cycles through time-presets / reset)
+#   TEXT    - WorldGuard StringFlag via chat input (greeting, farewell, etc.)
+#   TITLE   - WorldGuard StringFlag with '|' title/subtitle split
+#
+# Flags that do not exist on your server's WorldGuard version are silently
+# skipped. Custom third-party WorldGuard flags are supported automatically!
+# ==============================================================================
+
+gui:
+  size: 54
+  border-material: ORANGE_STAINED_GLASS_PANE
+  inner-material: GRAY_STAINED_GLASS_PANE
+  # Set to -1 to disable the "Reset all flags" button.
+  reset-all-slot: 43
+  # When true, players with standard WorldGuard flag permissions
+  # (worldguard.region.flag.flags.<flag>.*, .own.*, .owner.*) also unlock the flag.
+  check-worldguard-permissions: true
+  # When true, right-clicking to reset a flag also charges its Vault cost.
+  charge-on-reset: false
+
+# Cyclic presets used by TIME flags (e.g. time-lock).
+# You may specify either label-key (from lang/*.yml) or a literal label override.
+time-presets:
+  - ticks: "1000"
+    label-key: "flags.time.morning"
+  - ticks: "6000"
+    label-key: "flags.time.noon"
+  - ticks: "12500"
+    label-key: "flags.time.sunset"
+  - ticks: "18000"
+    label-key: "flags.time.midnight"
+
+# 26 survival-friendly WorldGuard flags arranged cleanly inside the 54-slot frame
+# (rows 2..5, columns 2..8: slots 10..16, 19..25, 28..34, 37..41).
+# Optional per-flag overrides:
+#   enabled: true/false
+#   display-name: "Custom Title"
+#   description: "Custom description text"
+flags:
+  pvp:
+    slot: 10
+    kind: STATE
+    icon: IRON_SWORD
+    permission: regionblockacl.flag.pvp
+    cost: 0.0
+
+  use:
+    slot: 11
+    kind: STATE
+    icon: LEVER
+    permission: regionblockacl.flag.use
+    cost: 0.0
+
+  chest-access:
+    slot: 12
+    kind: STATE
+    icon: CHEST
+    permission: regionblockacl.flag.chest-access
+    cost: 0.0
+
+  creeper-explosion:
+    slot: 13
+    kind: STATE
+    icon: CREEPER_HEAD
+    permission: regionblockacl.flag.creeper-explosion
+    cost: 0.0
+
+  tnt:
+    slot: 14
+    kind: STATE
+    icon: TNT
+    permission: regionblockacl.flag.tnt
+    cost: 0.0
+
+  lighter:
+    slot: 15
+    kind: STATE
+    icon: FLINT_AND_STEEL
+    permission: regionblockacl.flag.lighter
+    cost: 0.0
+
+  fire-spread:
+    slot: 16
+    kind: STATE
+    icon: CAMPFIRE
+    permission: regionblockacl.flag.fire-spread
+    cost: 0.0
+
+  leaf-decay:
+    slot: 19
+    kind: STATE
+    icon: OAK_LEAVES
+    permission: regionblockacl.flag.leaf-decay
+    cost: 0.0
+
+  vehicle-place:
+    slot: 20
+    kind: STATE
+    icon: MINECART
+    permission: regionblockacl.flag.vehicle-place
+    cost: 0.0
+
+  ice-melt:
+    slot: 21
+    kind: STATE
+    icon: ICE
+    permission: regionblockacl.flag.ice-melt
+    cost: 0.0
+
+  ice-form:
+    slot: 22
+    kind: STATE
+    icon: PACKED_ICE
+    permission: regionblockacl.flag.ice-form
+    cost: 0.0
+
+  coral-fade:
+    slot: 23
+    kind: STATE
+    icon: TUBE_CORAL_BLOCK
+    permission: regionblockacl.flag.coral-fade
+    cost: 0.0
+
+  enderman-grief:
+    slot: 24
+    kind: STATE
+    icon: ENDER_PEARL
+    permission: regionblockacl.flag.enderman-grief
+    cost: 0.0
+
+  snowman-trails:
+    slot: 25
+    kind: STATE
+    icon: CARVED_PUMPKIN
+    permission: regionblockacl.flag.snowman-trails
+    cost: 0.0
+
+  greeting:
+    slot: 28
+    kind: TEXT
+    icon: OAK_SIGN
+    permission: regionblockacl.flag.greeting
+    cost: 0.0
+
+  farewell:
+    slot: 29
+    kind: TEXT
+    icon: SPRUCE_SIGN
+    permission: regionblockacl.flag.farewell
+    cost: 0.0
+
+  snow-fall:
+    slot: 30
+    kind: STATE
+    icon: SNOWBALL
+    permission: regionblockacl.flag.snow-fall
+    cost: 0.0
+
+  snow-melt:
+    slot: 31
+    kind: STATE
+    icon: SNOW_BLOCK
+    permission: regionblockacl.flag.snow-melt
+    cost: 0.0
+
+  vine-growth:
+    slot: 32
+    kind: STATE
+    icon: VINE
+    permission: regionblockacl.flag.vine-growth
+    cost: 0.0
+
+  mycelium-spread:
+    slot: 33
+    kind: STATE
+    icon: MYCELIUM
+    permission: regionblockacl.flag.mycelium-spread
+    cost: 0.0
+
+  grass-spread:
+    slot: 34
+    kind: STATE
+    icon: GRASS_BLOCK
+    permission: regionblockacl.flag.grass-spread
+    cost: 0.0
+
+  weather-lock:
+    slot: 37
+    kind: WEATHER
+    icon: LIGHTNING_ROD
+    permission: regionblockacl.flag.weather-lock
+    cost: 0.0
+
+  time-lock:
+    slot: 38
+    kind: TIME
+    icon: CLOCK
+    permission: regionblockacl.flag.time-lock
+    cost: 0.0
+
+  copper-fade:
+    slot: 39
+    kind: STATE
+    icon: COPPER_BLOCK
+    permission: regionblockacl.flag.copper-fade
+    cost: 0.0
+
+  greeting-title:
+    slot: 40
+    kind: TITLE
+    icon: NAME_TAG
+    permission: regionblockacl.flag.greeting-title
+    cost: 0.0
+
+  farewell-title:
+    slot: 41
+    kind: TITLE
+    icon: FEATHER
+    permission: regionblockacl.flag.farewell-title
+    cost: 0.0
