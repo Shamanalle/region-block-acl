@@ -1,26 +1,32 @@
 [
   {
-    "file": "docs/images/block-acl-gui.png",
-    "title": "Block ACL Mode Editor (/rgblock)",
-    "description": "Shift+Right-Click any chest, door, lectern, or container in editor mode to switch between Allow All, Deny Guests, Owner Only, and Whitelist.",
+    "file": "docs/images/gallery/cover.png",
+    "title": "WorldGuard: Region Block Access & Flags GUI",
+    "description": "Lock personal chests from members, share single doors or lecterns with guests or whitelisted friends, and edit 33 WorldGuard flags in a clean GUI.",
     "featured": true
   },
   {
-    "file": "docs/images/whitelist-gui.png",
+    "file": "docs/images/gallery/card-acl.png",
+    "title": "Per-Block Access Editor (/rgblock)",
+    "description": "Shift+Right-Click any chest, Copper Chest, door, lectern, or container in editor mode to switch between Allow All, Deny Guests, Owner Only, and Whitelist.",
+    "featured": false
+  },
+  {
+    "file": "docs/images/gallery/card-whitelist.png",
     "title": "Per-Block Trusted Player Whitelist GUI",
     "description": "Grant specific players access to a single block through the visual whitelist menu or /rgblock trust without adding them to the entire region.",
     "featured": false
   },
   {
-    "file": "docs/images/particles-edit.png",
-    "title": "Interactive Particle Edit Mode & Block Highlights",
+    "file": "docs/images/gallery/card-particles.png",
+    "title": "Interactive Particle Edit Mode & Highlights",
     "description": "Color-coded particles highlight Allow All, Deny Guests, Owner Only, and Whitelist blocks while editing or for 15 seconds with /rgblock show.",
     "featured": false
   },
   {
-    "file": "docs/images/flags-gui.png",
-    "title": "Configurable Visual WorldGuard Flags GUI (/rgflags)",
-    "description": "54-slot flags menu driven by flags-gui.yml with 26 preconfigured WorldGuard flags, inheritance indicators, Reset All, and optional Vault pricing.",
+    "file": "docs/images/gallery/card-flags.png",
+    "title": "33-Flag Visual WorldGuard GUI (/rgflags)",
+    "description": "Multi-page 54-slot flags menu driven by flags-gui.yml with 33 survival WorldGuard flags, inheritance badges, 24h time-lock formatting, Reset All, and optional Vault pricing.",
     "featured": false
   }
 ]

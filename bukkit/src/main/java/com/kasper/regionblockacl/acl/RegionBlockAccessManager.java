@@ -646,6 +646,18 @@ public final class RegionBlockAccessManager implements Listener, CommandExecutor
     }
 
     @Override
+    public boolean hasRuleAt(Block block) {
+        if (block == null) {
+            return false;
+        }
+        if (rulesByCoord.containsKey(BukkitBlockCanonicalizer.toCoord(block))) {
+            return true;
+        }
+        Block canon = canonicalize(block);
+        return canon != null && rulesByCoord.containsKey(BukkitBlockCanonicalizer.toCoord(canon));
+    }
+
+    @Override
     public Optional<BlockRule> getRule(BlockCoord coord) {
         return coord == null ? Optional.empty() : Optional.ofNullable(rulesByCoord.get(coord));
     }

@@ -2,11 +2,11 @@
 
 ![RegionBlockACL](docs/images/social-preview.png)
 
-# RegionBlockACL
+# WorldGuard: Region Block Access & Flags GUI (`RegionBlockACL`)
 
 [English](README.md) · **Русский**
 
-**Точечный контроль доступа к блокам, белые списки и визуальное GUI флагов WorldGuard**
+**Точечный контроль доступа к блокам WorldGuard, белые списки, защита от обходов и GUI на 33 флага**
 
 [![Modrinth](https://img.shields.io/badge/Modrinth-плагин-1BD96A?logo=modrinth&logoColor=white)](https://modrinth.com/plugin/region-block-acl)
 [![CurseForge Plugin](https://img.shields.io/badge/CurseForge-плагин-F16436?logo=curseforge&logoColor=white)](https://www.curseforge.com/minecraft/bukkit-plugins/region-block-acl)
@@ -69,10 +69,10 @@
 - **Совместимость с магазинами:** Мягкие хуки для QuickShop-Hikari, ChestShop и табличек-магазинов не дают затронуть торговые сундуки.
 - **Автоперевод названий блоков:** Названия блоков передаются как нативные переводимые компоненты, поэтому каждый игрок видит их на языке своего клиента Minecraft.
 
-### 3. Настраиваемое визуальное GUI флагов WorldGuard (`/rgflags`)
-- Полностью настраивается в `flags-gui.yml` с **26 популярными флагами WorldGuard** из коробки, а также автоматически поддерживает **сторонние кастомные флаги WorldGuard**!
+### 3. Настраиваемое многостраничное визуальное GUI флагов WorldGuard (`/rgflags`)
+- Полностью настраивается в `flags-gui.yml` с **33 популярными выживальческими флагами WorldGuard** на 2 страницах (включая рост урожая, вытаптывание грядок, высыхание пашни, спавн мобов, течение воды, скалк и грибы, погоду, время, приветствия и титры), а также автоматически поддерживает **сторонние кастомные флаги WorldGuard** и любое число страниц!
 - Умный выбор региона: открывает приоритетный свой регион под ногами игрока или показывает меню выбора регионов со страницами.
-- Отображает текущие значения, **индикатор наследования от родительского региона**, пресеты погоды и времени суток, подтверждение полного сброса двойным кликом и безопасный ввод текста в чат для `greeting`, `farewell`, `greeting-title` и `farewell-title` (разделитель `|` для подзаголовка и вырезание `&k`).
+- Отображает текущие значения, **индикатор наследования от родительского региона**, пресеты погоды и времени суток, понятный **24-часовой формат времени (`ЧЧ:ММ`)** для кастомных тиков `time-lock`, подтверждение полного сброса двойным кликом и безопасный ввод текста в чат для `greeting`, `farewell`, `greeting-title` и `farewell-title` (разделитель `|` для подзаголовка и вырезание `&k`).
 - **Опциональная интеграция с Vault:** Назначайте цену переключения для любых флагов в `flags-gui.yml` (администраторы меняют флаги бесплатно).
 
 ### 4. Современная архитектура
@@ -138,12 +138,13 @@ gui:
   size: 54
   border-material: ORANGE_STAINED_GLASS_PANE
   inner-material: GRAY_STAINED_GLASS_PANE
-  reset-all-slot: 43
+  reset-all-slot: 53
   check-worldguard-permissions: true
   charge-on-reset: false
 
 flags:
   pvp:
+    page: 1
     slot: 10
     kind: STATE
     icon: IRON_SWORD
@@ -151,14 +152,16 @@ flags:
     cost: 0.0
 
   weather-lock:
-    slot: 37
+    page: 1
+    slot: 40
     kind: WEATHER
     icon: LIGHTNING_ROD
     permission: regionblockacl.flag.weather-lock
     cost: 250.0
 
   greeting-title:
-    slot: 40
+    page: 2
+    slot: 10
     kind: TITLE
     icon: NAME_TAG
     permission: regionblockacl.flag.greeting-title
@@ -229,7 +232,7 @@ cd region-block-acl
 Готовый JAR-файл плагина появится по пути:
 
 ```text
-bukkit/build/libs/RegionBlockACL-1.0.0.jar
+bukkit/build/libs/RegionBlockACL-1.1.0.jar
 ```
 
 ---

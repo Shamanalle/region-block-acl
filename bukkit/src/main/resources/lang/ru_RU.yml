@@ -239,6 +239,7 @@ flags:
     noon: "Полдень (12:00)"
     sunset: "Закат (18:30)"
     midnight: "Полночь (00:00)"
+    custom-clock: "Своё время ({time})"
     custom: "Своё ({ticks} тик.)"
 
   gui:
@@ -249,6 +250,8 @@ flags:
     world-label: "Мир"
     available-label: "Доступно флагов"
     available-value: "{unlocked} из {total}"
+    page-label: "Страница"
+    page-value: "{page} из {total}"
     volume-label: "Объём"
     volume-value: "{volume} бл."
     action-region-info: "сведения о регионе (/rg info)"
@@ -289,6 +292,8 @@ flags:
     selector-open-action: "открыть редактор флагов"
     prev-page-desc: "предыдущие регионы"
     next-page-desc: "следующие регионы"
+    prev-flags-desc: "предыдущие флаги"
+    next-flags-desc: "следующие флаги"
 
   items:
     pvp:
@@ -369,3 +374,24 @@ flags:
     farewell-title:
       name: "Экранный титр выхода"
       description: "Крупный заголовок по центру экрана при выходе"
+    trample-blocks:
+      name: "Вытаптывание грядок"
+      description: "Вытаптывание грядок и черепашьих яиц игроками и мобами"
+    soil-dry:
+      name: "Высыхание пашни"
+      description: "Превращение вспаханной земли обратно в обычную без воды"
+    crop-growth:
+      name: "Рост урожая"
+      description: "Естественный рост пшеницы, моркови, картофеля и культур"
+    mob-spawning:
+      name: "Спавн мобов"
+      description: "Естественное появление мобов внутри границ региона"
+    water-flow:
+      name: "Течение воды"
+      description: "Растекание воды по территории региона"
+    sculk-growth:
+      name: "Распространение скалка"
+      description: "Разрастание скалка от скалк-катализатора"
+    mushroom-growth:
+      name: "Рост грибов"
+      description: "Естественное разрастание красных и коричневых грибов"

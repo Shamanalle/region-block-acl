@@ -7,6 +7,30 @@ and the project uses [Semantic Versioning](https://semver.org/).
 Все заметные изменения проекта записываются в этот файл. Каждая версия описана сначала на английском,
 затем на русском.
 
+## [1.1.0] - 2026-04-19
+
+### English
+
+#### Added
+- **Multi-page Visual WorldGuard Flags GUI (`/rgflags`):** the flag editor now supports multiple pages with Previous / Next navigation buttons and a live page indicator in the region header, automatically hiding extra pages when everything fits on one screen.
+- **7 new survival WorldGuard flags out of the box (33 total):** added **Block Trampling** (`trample-blocks`), **Farmland Drying** (`soil-dry`), **Crop Growth** (`crop-growth`), **Mob Spawning** (`mob-spawning`), **Water Flow** (`water-flow`), **Sculk Spread** (`sculk-growth`), and **Mushroom Growth** (`mushroom-growth`) across two balanced pages, while moving the **Reset All** button to the bottom-right corner so the first page displays a full 28-flag grid.
+- **Readable 24-hour clock display for custom time locks:** when a region uses a custom `time-lock` tick value (including relative offsets like `+6000`), `/rgflags` now displays it as a readable 24-hour clock time (`HH:MM`) instead of raw ticks.
+
+#### Changed
+- **Storefront branding for easier discovery:** the plugin is now listed on CurseForge, Modrinth, and Hangar as **WorldGuard: Region Block Access & Flags GUI** (the plugin JAR, commands, permissions, and data folder remain `RegionBlockACL` for seamless upgrades).
+- **Faster rule lookups for third-party integrations:** added a quick check for other plugins to test whether a block has an active access rule before inspecting its full settings.
+
+### Русский
+
+#### Добавлено
+- **Многостраничное визуальное GUI флагов WorldGuard (`/rgflags`):** редактор флагов теперь поддерживает несколько страниц с кнопками переключения «Назад / Вперёд» и индикатором текущей страницы в шапке региона, автоматически скрывая лишние страницы, если все флаги помещаются на одном экране.
+- **7 новых выживальческих флагов WorldGuard из коробки (всего 33):** добавлены **Вытаптывание грядок** (`trample-blocks`), **Высыхание пашни** (`soil-dry`), **Рост урожая** (`crop-growth`), **Спавн мобов** (`mob-spawning`), **Течение воды** (`water-flow`), **Распространение скалка** (`sculk-growth`) и **Рост грибов** (`mushroom-growth`) на двух аккуратных страницах, а кнопка **Сбросить все флаги** перенесена в правый нижний угол, освобождая полную сетку на 28 флагов на первой странице.
+- **Понятный 24-часовой формат времени для кастомного `time-lock`:** если на регионе задано нестандартное число тиков (включая относительные значения вроде `+6000`), меню `/rgflags` теперь показывает привычное время суток (`ЧЧ:ММ`) вместо сырых тиков.
+
+#### Изменено
+- **Удобное название на площадках для быстрого поиска:** на CurseForge, Modrinth и Hangar проект теперь публикуется под названием **WorldGuard: Region Block Access & Flags GUI** (имя JAR-файла, команды, права и папка данных `RegionBlockACL` не менялись — обновление полностью совместимо).
+- **Ускоренная проверка правил для сторонних плагинов:** добавлена быстрая проверка наличия правила на блоке для интеграции с другими плагинами.
+
 ## [1.0.0] - 2026-04-19
 
 ### English

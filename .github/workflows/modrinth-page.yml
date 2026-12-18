@@ -82,6 +82,7 @@ jobs:
           import html.parser
           import os
           import re
+          import struct
           import sys
 
           def resolve_local_image(src):
@@ -98,9 +99,17 @@ jobs:
                   return src
               return None
 
+          def png_width(path):
+              with open(path, "rb") as f:
+                  header = f.read(24)
+              if len(header) >= 24 and header[:8] == b"\x89PNG\r\n\x1a\n" and header[12:16] == b"IHDR":
+                  return struct.unpack(">I", header[16:20])[0]
+              return None
+
           class ImgChecker(html.parser.HTMLParser):
-              def __init__(self):
+              def __init__(self, check_cf_width=False):
                   super().__init__()
+                  self.check_cf_width = check_cf_width
                   self.errors = []
                   self.count = 0
 
@@ -111,18 +120,23 @@ jobs:
                   ad = {k.lower(): (v or "") for k, v in attrs}
                   src = ad.get("src", "")
                   local = resolve_local_image(src)
-                  if local and (not os.path.isfile(local) or os.path.getsize(local) == 0):
+                  if not local or not os.path.isfile(local) or os.path.getsize(local) == 0:
                       self.errors.append(f"{src}: referenced local file '{local}' is missing or empty")
+                      return
+                  if self.check_cf_width:
+                      w = png_width(local)
+                      if w is not None and w > 840:
+                          self.errors.append(f"{local}: width {w} px exceeds CurseForge's 840 px safe limit")
 
           failed = False
           for doc_file in ("docs/curseforge-plugin.html", "docs/hangar.md", "docs/modrinth.md"):
-              checker = ImgChecker()
+              checker = ImgChecker(check_cf_width=doc_file.endswith(".html"))
               with open(doc_file, encoding="utf-8") as f:
                   text = f.read()
               checker.feed(text)
               for m in re.finditer(r"!\[[^\]]*\]\(([^)\s]+)", text):
                   local = resolve_local_image(m.group(1))
-                  if local and (not os.path.isfile(local) or os.path.getsize(local) == 0):
+                  if not local or not os.path.isfile(local) or os.path.getsize(local) == 0:
                       checker.errors.append(f"{m.group(1)}: referenced local file '{local}' is missing or empty")
               for err in checker.errors:
                   print(f"::error file={doc_file}::{err}")

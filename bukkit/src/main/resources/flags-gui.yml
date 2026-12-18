@@ -1,14 +1,21 @@
 # ==============================================================================
-# RegionBlockACL — Visual WorldGuard Flags GUI (/rgflags)
+# RegionBlockACL — Multi-Page Visual WorldGuard Flags GUI (/rgflags)
 # ==============================================================================
 # Configure which WorldGuard flags players can toggle in the 54-slot GUI, their
-# slot positions, icons, permission nodes, and optional Vault economy costs.
+# page and slot positions, icons, permission nodes, and optional Vault costs.
 #
 # Reserved navigation slots (cannot be assigned to flags):
 #   4  - Region summary / region switcher
-#   45 - Back button (if flags-gui.back-command is configured, or back to list)
+#   45 - Back button (if flags-gui.back-command is configured, or back to regions)
+#   47 - Previous page (shown automatically when multiple pages exist)
 #   49 - Close button
-#   reset-all-slot (default 43) - Reset all configured flags (double-click)
+#   51 - Next page (shown automatically when multiple pages exist)
+#   reset-all-slot (default 53) - Reset all configured flags (double-click)
+#
+# Pagination:
+#   Specify `page: 1`, `page: 2`, ... (1-based) together with `slot:`, or omit
+#   `slot:` to automatically flow flags across inner slots (10..16, 19..25,
+#   28..34, 37..43) across as many pages as needed.
 #
 # Supported kinds:
 #   STATE   - WorldGuard StateFlag (ALLOW / DENY / reset to default)
@@ -26,7 +33,7 @@ gui:
   border-material: ORANGE_STAINED_GLASS_PANE
   inner-material: GRAY_STAINED_GLASS_PANE
   # Set to -1 to disable the "Reset all flags" button.
-  reset-all-slot: 43
+  reset-all-slot: 53
   # When true, players with standard WorldGuard flag permissions
   # (worldguard.region.flag.flags.<flag>.*, .own.*, .owner.*) also unlock the flag.
   check-worldguard-permissions: true
@@ -45,14 +52,17 @@ time-presets:
   - ticks: "18000"
     label-key: "flags.time.midnight"
 
-# 26 survival-friendly WorldGuard flags arranged cleanly inside the 54-slot frame
-# (rows 2..5, columns 2..8: slots 10..16, 19..25, 28..34, 37..41).
+# 33 survival-friendly WorldGuard flags arranged cleanly across 2 pages:
+#   Page 1 (28 flags): full 7x4 grid — slots 10..16, 19..25, 28..34, 37..43
+#   Page 2 (5 flags):  slots 10..14
 # Optional per-flag overrides:
 #   enabled: true/false
 #   display-name: "Custom Title"
 #   description: "Custom description text"
 flags:
+  # --- Page 1: Core Protection, Environment, Farming, Weather & Time ---
   pvp:
+    page: 1
     slot: 10
     kind: STATE
     icon: IRON_SWORD
@@ -60,6 +70,7 @@ flags:
     cost: 0.0
 
   use:
+    page: 1
     slot: 11
     kind: STATE
     icon: LEVER
@@ -67,6 +78,7 @@ flags:
     cost: 0.0
 
   chest-access:
+    page: 1
     slot: 12
     kind: STATE
     icon: CHEST
@@ -74,6 +86,7 @@ flags:
     cost: 0.0
 
   creeper-explosion:
+    page: 1
     slot: 13
     kind: STATE
     icon: CREEPER_HEAD
@@ -81,6 +94,7 @@ flags:
     cost: 0.0
 
   tnt:
+    page: 1
     slot: 14
     kind: STATE
     icon: TNT
@@ -88,6 +102,7 @@ flags:
     cost: 0.0
 
   lighter:
+    page: 1
     slot: 15
     kind: STATE
     icon: FLINT_AND_STEEL
@@ -95,6 +110,7 @@ flags:
     cost: 0.0
 
   fire-spread:
+    page: 1
     slot: 16
     kind: STATE
     icon: CAMPFIRE
@@ -102,6 +118,7 @@ flags:
     cost: 0.0
 
   leaf-decay:
+    page: 1
     slot: 19
     kind: STATE
     icon: OAK_LEAVES
@@ -109,6 +126,7 @@ flags:
     cost: 0.0
 
   vehicle-place:
+    page: 1
     slot: 20
     kind: STATE
     icon: MINECART
@@ -116,6 +134,7 @@ flags:
     cost: 0.0
 
   ice-melt:
+    page: 1
     slot: 21
     kind: STATE
     icon: ICE
@@ -123,6 +142,7 @@ flags:
     cost: 0.0
 
   ice-form:
+    page: 1
     slot: 22
     kind: STATE
     icon: PACKED_ICE
@@ -130,6 +150,7 @@ flags:
     cost: 0.0
 
   coral-fade:
+    page: 1
     slot: 23
     kind: STATE
     icon: TUBE_CORAL_BLOCK
@@ -137,6 +158,7 @@ flags:
     cost: 0.0
 
   enderman-grief:
+    page: 1
     slot: 24
     kind: STATE
     icon: ENDER_PEARL
@@ -144,6 +166,7 @@ flags:
     cost: 0.0
 
   snowman-trails:
+    page: 1
     slot: 25
     kind: STATE
     icon: CARVED_PUMPKIN
@@ -151,6 +174,7 @@ flags:
     cost: 0.0
 
   greeting:
+    page: 1
     slot: 28
     kind: TEXT
     icon: OAK_SIGN
@@ -158,6 +182,7 @@ flags:
     cost: 0.0
 
   farewell:
+    page: 1
     slot: 29
     kind: TEXT
     icon: SPRUCE_SIGN
@@ -165,6 +190,7 @@ flags:
     cost: 0.0
 
   snow-fall:
+    page: 1
     slot: 30
     kind: STATE
     icon: SNOWBALL
@@ -172,6 +198,7 @@ flags:
     cost: 0.0
 
   snow-melt:
+    page: 1
     slot: 31
     kind: STATE
     icon: SNOW_BLOCK
@@ -179,6 +206,7 @@ flags:
     cost: 0.0
 
   vine-growth:
+    page: 1
     slot: 32
     kind: STATE
     icon: VINE
@@ -186,6 +214,7 @@ flags:
     cost: 0.0
 
   mycelium-spread:
+    page: 1
     slot: 33
     kind: STATE
     icon: MYCELIUM
@@ -193,43 +222,106 @@ flags:
     cost: 0.0
 
   grass-spread:
+    page: 1
     slot: 34
     kind: STATE
     icon: GRASS_BLOCK
     permission: regionblockacl.flag.grass-spread
     cost: 0.0
 
-  weather-lock:
+  trample-blocks:
+    page: 1
     slot: 37
+    kind: STATE
+    icon: FARMLAND
+    permission: regionblockacl.flag.trample-blocks
+    cost: 0.0
+
+  soil-dry:
+    page: 1
+    slot: 38
+    kind: STATE
+    icon: COARSE_DIRT
+    permission: regionblockacl.flag.soil-dry
+    cost: 0.0
+
+  crop-growth:
+    page: 1
+    slot: 39
+    kind: STATE
+    icon: WHEAT
+    permission: regionblockacl.flag.crop-growth
+    cost: 0.0
+
+  weather-lock:
+    page: 1
+    slot: 40
     kind: WEATHER
     icon: LIGHTNING_ROD
     permission: regionblockacl.flag.weather-lock
     cost: 0.0
 
   time-lock:
-    slot: 38
+    page: 1
+    slot: 41
     kind: TIME
     icon: CLOCK
     permission: regionblockacl.flag.time-lock
     cost: 0.0
 
   copper-fade:
-    slot: 39
+    page: 1
+    slot: 42
     kind: STATE
     icon: COPPER_BLOCK
     permission: regionblockacl.flag.copper-fade
     cost: 0.0
 
+  mob-spawning:
+    page: 1
+    slot: 43
+    kind: STATE
+    icon: SOUL_LANTERN
+    permission: regionblockacl.flag.mob-spawning
+    cost: 0.0
+
+  # --- Page 2: Screen Titles, Water & World Mechanics ---
   greeting-title:
-    slot: 40
+    page: 2
+    slot: 10
     kind: TITLE
     icon: NAME_TAG
     permission: regionblockacl.flag.greeting-title
     cost: 0.0
 
   farewell-title:
-    slot: 41
+    page: 2
+    slot: 11
     kind: TITLE
     icon: FEATHER
     permission: regionblockacl.flag.farewell-title
+    cost: 0.0
+
+  water-flow:
+    page: 2
+    slot: 12
+    kind: STATE
+    icon: WATER_BUCKET
+    permission: regionblockacl.flag.water-flow
+    cost: 0.0
+
+  sculk-growth:
+    page: 2
+    slot: 13
+    kind: STATE
+    icon: SCULK_CATALYST
+    permission: regionblockacl.flag.sculk-growth
+    cost: 0.0
+
+  mushroom-growth:
+    page: 2
+    slot: 14
+    kind: STATE
+    icon: RED_MUSHROOM
+    permission: regionblockacl.flag.mushroom-growth
     cost: 0.0

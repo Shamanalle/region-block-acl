@@ -5,6 +5,7 @@ import com.kasper.regionblockacl.platform.VersionCompat;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -14,8 +15,8 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 /**
- * Loads and hot-reloads {@code flags-gui.yml}, defining the Visual WorldGuard Flags GUI layout,
- * flag entries, per-flag permissions, optional Vault costs, and time-lock presets.
+ * Loads and hot-reloads {@code flags-gui.yml}, defining the multi-page Visual WorldGuard Flags GUI
+ * layout, flag entries, per-flag permissions, optional Vault costs, and time-lock presets.
  */
 public final class FlagsGuiConfig {
 
@@ -43,6 +44,7 @@ public final class FlagsGuiConfig {
 
     public record FlagEntry(
             String flagName,
+            int page,
             int slot,
             FlagKind kind,
             Material icon,
@@ -57,6 +59,13 @@ public final class FlagsGuiConfig {
     }
 
     private static final int FIXED_GUI_SIZE = 54;
+    private static final int DEFAULT_RESET_ALL_SLOT = 53;
+    private static final int[] AUTO_INNER_SLOTS = {
+            10, 11, 12, 13, 14, 15, 16,
+            19, 20, 21, 22, 23, 24, 25,
+            28, 29, 30, 31, 32, 33, 34,
+            37, 38, 39, 40, 41, 42, 43
+    };
     private static final List<TimePreset> DEFAULT_TIME_PRESETS = List.of(
             new TimePreset("1000", "flags.time.morning", null),
             new TimePreset("6000", "flags.time.noon", null),
@@ -76,7 +85,8 @@ public final class FlagsGuiConfig {
             boolean chargeOnReset,
             List<TimePreset> timePresets,
             List<FlagEntry> entries,
-            Map<Integer, FlagEntry> entriesBySlot
+            Map<Integer, Map<Integer, FlagEntry>> entriesByPageAndSlot,
+            int pageCount
     ) {
     }
 
@@ -86,12 +96,13 @@ public final class FlagsGuiConfig {
                 FIXED_GUI_SIZE,
                 Material.ORANGE_STAINED_GLASS_PANE,
                 Material.GRAY_STAINED_GLASS_PANE,
-                43,
+                DEFAULT_RESET_ALL_SLOT,
                 true,
                 false,
                 DEFAULT_TIME_PRESETS,
                 List.of(),
-                Map.of()
+                Map.of(),
+                1
         );
     }
 
@@ -130,19 +141,29 @@ public final class FlagsGuiConfig {
                 yaml.getString("gui.inner-material", "GRAY_STAINED_GLASS_PANE"),
                 Material.GRAY_STAINED_GLASS_PANE
         );
-        int resetAllSlot = yaml.getInt("gui.reset-all-slot", 43);
-        if (resetAllSlot >= FIXED_GUI_SIZE || resetAllSlot == 4 || resetAllSlot == 45 || resetAllSlot == 49) {
-            plugin.getLogger().warning("[FlagsGUI] Invalid gui.reset-all-slot=" + resetAllSlot + "; defaulting to 43.");
-            resetAllSlot = 43;
+        int resetAllSlot = yaml.getInt("gui.reset-all-slot", DEFAULT_RESET_ALL_SLOT);
+        if (resetAllSlot >= FIXED_GUI_SIZE || isReservedNavSlot(resetAllSlot)) {
+            plugin.getLogger().warning("[FlagsGUI] Invalid gui.reset-all-slot=" + resetAllSlot
+                    + "; defaulting to " + DEFAULT_RESET_ALL_SLOT + ".");
+            resetAllSlot = DEFAULT_RESET_ALL_SLOT;
         }
         boolean checkWgPerms = yaml.getBoolean("gui.check-worldguard-permissions", true);
         boolean chargeOnReset = yaml.getBoolean("gui.charge-on-reset", false);
 
         List<TimePreset> presets = parseTimePresets(yaml);
         List<FlagEntry> parsedEntries = parseFlagEntries(yaml, resetAllSlot);
-        Map<Integer, FlagEntry> bySlot = new LinkedHashMap<>();
+
+        Map<Integer, Map<Integer, FlagEntry>> byPage = new LinkedHashMap<>();
+        int maxPage = 0;
         for (FlagEntry entry : parsedEntries) {
-            bySlot.put(entry.slot(), entry);
+            if (entry.page() > maxPage) {
+                maxPage = entry.page();
+            }
+            byPage.computeIfAbsent(entry.page(), k -> new LinkedHashMap<>()).put(entry.slot(), entry);
+        }
+        Map<Integer, Map<Integer, FlagEntry>> immutableByPage = new LinkedHashMap<>();
+        for (Map.Entry<Integer, Map<Integer, FlagEntry>> e : byPage.entrySet()) {
+            immutableByPage.put(e.getKey(), Collections.unmodifiableMap(e.getValue()));
         }
 
         this.snapshot = new Snapshot(
@@ -154,8 +175,13 @@ public final class FlagsGuiConfig {
                 chargeOnReset,
                 Collections.unmodifiableList(presets),
                 Collections.unmodifiableList(parsedEntries),
-                Collections.unmodifiableMap(bySlot)
+                Collections.unmodifiableMap(immutableByPage),
+                Math.max(1, maxPage + 1)
         );
+    }
+
+    private static boolean isReservedNavSlot(int slot) {
+        return slot == 4 || slot == 45 || slot == 47 || slot == 49 || slot == 51;
     }
 
     private List<TimePreset> parseTimePresets(YamlConfiguration yaml) {
@@ -189,7 +215,8 @@ public final class FlagsGuiConfig {
             return List.of();
         }
         List<FlagEntry> list = new ArrayList<>();
-        Map<Integer, String> claimedSlots = new LinkedHashMap<>();
+        Map<Integer, Map<Integer, String>> claimedByPage = new HashMap<>();
+
         for (String key : section.getKeys(false)) {
             ConfigurationSection entrySec = section.getConfigurationSection(key);
             if (entrySec == null) {
@@ -204,25 +231,40 @@ public final class FlagsGuiConfig {
             }
             flagName = flagName.trim().toLowerCase(Locale.ROOT);
 
-            int slot = entrySec.getInt("slot", -1);
-            if (slot < 0 || slot >= FIXED_GUI_SIZE) {
-                plugin.getLogger().warning("[FlagsGUI] Skipping flag '" + flagName + "': slot " + slot + " is out of range (0..53).");
-                continue;
-            }
-            if (slot == 4 || slot == 45 || slot == 49 || slot == resetAllSlot) {
-                plugin.getLogger().warning("[FlagsGUI] Skipping flag '" + flagName + "': slot " + slot + " is reserved for GUI navigation.");
-                continue;
-            }
-            if (claimedSlots.containsKey(slot)) {
-                plugin.getLogger().warning("[FlagsGUI] Skipping flag '" + flagName + "': slot " + slot
-                        + " is already used by '" + claimedSlots.get(slot) + "'.");
-                continue;
+            int pageIdx = Math.max(0, entrySec.getInt("page", 1) - 1);
+            int slot;
+            if (entrySec.contains("slot")) {
+                slot = entrySec.getInt("slot", -1);
+                if (slot < 0 || slot >= FIXED_GUI_SIZE) {
+                    plugin.getLogger().warning("[FlagsGUI] Skipping flag '" + flagName
+                            + "': slot " + slot + " is out of range (0..53).");
+                    continue;
+                }
+                if (isReservedNavSlot(slot) || slot == resetAllSlot) {
+                    plugin.getLogger().warning("[FlagsGUI] Skipping flag '" + flagName
+                            + "': slot " + slot + " is reserved for GUI navigation.");
+                    continue;
+                }
+                Map<Integer, String> pageClaims = claimedByPage.computeIfAbsent(pageIdx, k -> new HashMap<>());
+                if (pageClaims.containsKey(slot)) {
+                    plugin.getLogger().warning("[FlagsGUI] Skipping flag '" + flagName
+                            + "': page " + (pageIdx + 1) + " slot " + slot
+                            + " is already used by '" + pageClaims.get(slot) + "'.");
+                    continue;
+                }
+                pageClaims.put(slot, flagName);
+            } else {
+                int[] assigned = findNextFreeInnerSlot(claimedByPage, pageIdx, resetAllSlot);
+                pageIdx = assigned[0];
+                slot = assigned[1];
+                claimedByPage.computeIfAbsent(pageIdx, k -> new HashMap<>()).put(slot, flagName);
             }
 
             String kindRaw = entrySec.getString("kind", "STATE");
             FlagKind kind = FlagKind.parse(kindRaw);
             if (kind == null) {
-                plugin.getLogger().warning("[FlagsGUI] Unknown kind '" + kindRaw + "' for flag '" + flagName + "'; defaulting to STATE.");
+                plugin.getLogger().warning("[FlagsGUI] Unknown kind '" + kindRaw
+                        + "' for flag '" + flagName + "'; defaulting to STATE.");
                 kind = FlagKind.STATE;
             }
 
@@ -241,9 +283,9 @@ public final class FlagsGuiConfig {
             String displayNameOverride = trimToNull(entrySec.getString("display-name"));
             String descriptionOverride = trimToNull(entrySec.getString("description"));
 
-            claimedSlots.put(slot, flagName);
             list.add(new FlagEntry(
                     flagName,
+                    pageIdx,
                     slot,
                     kind,
                     icon,
@@ -254,6 +296,26 @@ public final class FlagsGuiConfig {
             ));
         }
         return list;
+    }
+
+    private static int[] findNextFreeInnerSlot(
+            Map<Integer, Map<Integer, String>> claimedByPage,
+            int startPage,
+            int resetAllSlot
+    ) {
+        int page = Math.max(0, startPage);
+        while (true) {
+            Map<Integer, String> claims = claimedByPage.getOrDefault(page, Map.of());
+            for (int candidate : AUTO_INNER_SLOTS) {
+                if (candidate == resetAllSlot || isReservedNavSlot(candidate)) {
+                    continue;
+                }
+                if (!claims.containsKey(candidate)) {
+                    return new int[] {page, candidate};
+                }
+            }
+            page++;
+        }
     }
 
     private static String stringOrNull(Object obj) {
@@ -303,11 +365,20 @@ public final class FlagsGuiConfig {
         return snapshot.entries();
     }
 
+    public int getPageCount() {
+        return snapshot.pageCount();
+    }
+
     public Map<Integer, FlagEntry> getEntriesBySlot() {
-        return snapshot.entriesBySlot();
+        return snapshot.entriesByPageAndSlot().getOrDefault(0, Map.of());
     }
 
     public FlagEntry getEntryAtSlot(int slot) {
-        return snapshot.entriesBySlot().get(slot);
+        return getEntryAt(0, slot);
+    }
+
+    public FlagEntry getEntryAt(int page, int slot) {
+        Map<Integer, FlagEntry> pageMap = snapshot.entriesByPageAndSlot().get(page);
+        return pageMap != null ? pageMap.get(slot) : null;
     }
 }

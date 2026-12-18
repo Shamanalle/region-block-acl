@@ -1,124 +1,40 @@
 <!--
-  CurseForge project description for the Bukkit / Spigot / Paper / Purpur / Folia plugin.
+  CurseForge project description for the Bukkit / Spigot / Paper / Purpur / Folia plugin
+  ("WorldGuard: Region Block Access & Flags GUI").
   Paste into the Description editor of the Bukkit Plugins project in source view (<> button).
-  All embedded images use width <= 840 px to comply with CurseForge's 850 px limit.
+  Note: do NOT embed cover.png at the top when docs/images/gallery/cover.png is set as the
+  primary image in CurseForge's Images tab — CurseForge displays the primary image right above
+  the description automatically.
+  Every <img> in this file is <= 840 px wide (CurseForge rejects images >= 850 px).
 -->
-
-<p style="text-align: center;">
-  <img src="https://raw.githubusercontent.com/Shamanalle/region-block-acl/main/docs/images/icon.png" width="128" alt="RegionBlockACL icon">
-</p>
-
-<h1 style="text-align: center;">RegionBlockACL</h1>
-
-<p style="text-align: center;">
-  <strong>Per-Block WorldGuard Access Control, Trusted Player Whitelists, Airtight Anti-Bypass Protection &amp; Configurable Visual Flags GUI.</strong><br>
-  A standalone WorldGuard addon for Paper, Spigot, Purpur, and Folia on Minecraft 1.20.4 – 26.3.
-</p>
-
-<p>In standard <strong>WorldGuard</strong>, opening a single button, door, or lectern to guests—or locking a personal chest away from fellow region members—requires creating messy overlapping child regions. <strong>RegionBlockACL</strong> lets region owners fine-tune access on <strong>individual physical blocks</strong> with zero child regions, and includes a fully configurable <strong>54-slot Visual WorldGuard Flags GUI (<code>/rgflags</code>)</strong> with optional <strong>Vault</strong> pricing:</p>
-
-<ul>
-  <li><strong>Four per-block access modes (<code>/rgblock</code>):</strong> toggle editor mode, right-click any chest, Copper Chest (<code>1.21.9+</code>), door, trapdoor, fence gate, button, lever, barrel, shulker box, bed, workstation, or lectern to cycle modes—or press <strong>Shift + Right-Click</strong> to open the visual editor GUI.</li>
-  <li><strong>Per-block whitelists:</strong> share one specific container, door, or mechanism with trusted friends via the Shift+RMB Whitelist GUI or <code>/rgblock trust &lt;add|remove|list&gt; [player]</code> without adding them to your entire WorldGuard region.</li>
-  <li><strong>1-to-1 physical block canonicalization &amp; anti-bypass:</strong> double chests, Copper Chests, double doors, and beds canonicalize to a single coordinate anchor (using only 1 limit slot). Protected blocks resist non-owner breaking, support-block removal, hoppers, hopper minecarts, adjacent chest/door merging, pistons, explosions, and liquids—while public lecterns prevent guests from stealing books.</li>
-  <li><strong>Chest-shop safety &amp; native client localization:</strong> soft compatibility hooks protect <strong>QuickShop-Hikari</strong>, <strong>ChestShop</strong>, and configurable sign shops, while block names use native translatable components so every player sees names in their own Minecraft client language.</li>
-  <li><strong>Configurable 54-slot Visual WorldGuard Flags GUI (<code>/rgflags</code>):</strong> preconfigured with <strong>26 survival-friendly WorldGuard flags</strong> plus automatic support for third-party custom flags, parent-region inheritance indicators, weather and time presets, chat/title greetings, double-click <strong>Reset All</strong>, and optional <strong>Vault</strong> pricing.</li>
-  <li><strong>Production-ready SMP controls:</strong> SQLite (WAL mode) or YAML storage, rank-based quotas (<code>regionblockacl.limit.&lt;N&gt;</code>), allowed/blocked worlds, regions, and materials, color-coded particle highlights (<code>/rgblock show</code>), built-in English &amp; Russian locales, and a Public Developer API.</li>
-</ul>
-
-<p><img src="https://raw.githubusercontent.com/Shamanalle/region-block-acl/main/docs/images/block-acl-gui.png" width="840" alt="Block ACL mode editor GUI (/rgblock)"></p>
-
-<h2>Four Per-Block Access Modes</h2>
-
-<table>
-  <thead>
-    <tr><th>Mode</th><th>Highlight</th><th>Who can interact</th><th>Anti-bypass protections</th></tr>
-  </thead>
-  <tbody>
-    <tr><td><code>ALLOW_ALL</code></td><td>Mint</td><td>Everyone (including guests) inside your region</td><td>Never overrides higher-priority foreign regions; prevents guests from stealing books out of lecterns</td></tr>
-    <tr><td><code>DENY_GUESTS</code></td><td>Coral</td><td>Region owners and members only</td><td>Blocks guests even when <code>use</code> or <code>chest-access</code> is set to <code>ALLOW</code>; blocks hopper-minecart draining</td></tr>
-    <tr><td><code>OWNER_ONLY</code></td><td>Gold</td><td>Region owners only (blocks members too!)</td><td>Blocks non-owner breaking, support-block breaking, hoppers, hopper minecarts, adjacent chest/door merging, pistons, explosions, and liquids</td></tr>
-    <tr><td><code>WHITELIST</code></td><td>Purple</td><td>Region owners + explicitly trusted players</td><td>Full anti-bypass protection identical to <code>OWNER_ONLY</code>, with per-block player management via GUI or <code>/rgblock trust</code></td></tr>
-  </tbody>
-</table>
-
-<p><img src="https://raw.githubusercontent.com/Shamanalle/region-block-acl/main/docs/images/whitelist-gui.png" width="840" alt="Per-block trusted player whitelist GUI"></p>
-
-<p><img src="https://raw.githubusercontent.com/Shamanalle/region-block-acl/main/docs/images/particles-edit.png" width="840" alt="Interactive particle edit mode highlighting configured blocks"></p>
-
-<p><img src="https://raw.githubusercontent.com/Shamanalle/region-block-acl/main/docs/images/flags-gui.png" width="840" alt="Configurable Visual WorldGuard Flags GUI (/rgflags)"></p>
-
-<h2>Supported Servers &amp; Dependencies</h2>
-
-<table>
-  <thead>
-    <tr><th>Server</th><th>Minecraft</th><th>Java</th><th>Dependencies</th></tr>
-  </thead>
-  <tbody>
-    <tr><td><strong>Paper, Purpur</strong></td><td>1.20.4 – 26.3</td><td>Java 21</td><td><strong>WorldGuard</strong> (required), <strong>Vault</strong> (optional)</td></tr>
-    <tr><td><strong>Folia</strong></td><td>1.20.4 – 26.3</td><td>Java 21</td><td>Native <code>folia-supported: true</code>; <strong>WorldGuard</strong> (required)</td></tr>
-    <tr><td><strong>Spigot</strong></td><td>1.20.4 – 26.3</td><td>Java 21</td><td><strong>WorldGuard</strong> (required), <strong>Vault</strong> (optional)</td></tr>
-  </tbody>
-</table>
-
-<h2>Commands &amp; Permissions</h2>
-
-<table>
-  <thead>
-    <tr><th>Command</th><th>Aliases</th><th>Permission</th><th>Description</th></tr>
-  </thead>
-  <tbody>
-    <tr><td><code>/rgblock [on|off|toggle]</code></td><td><code>/blockacl</code>, <code>/rba</code></td><td><code>regionblockacl.use</code></td><td>Toggle interactive block ACL editor mode (RMB cycles mode, Shift+RMB opens GUI)</td></tr>
-    <tr><td><code>/rgblock list</code></td><td><code>/rgblock menu</code></td><td><code>regionblockacl.use</code></td><td>Open the 54-slot GUI listing all configured blocks in your current region</td></tr>
-    <tr><td><code>/rgblock show</code></td><td>—</td><td><code>regionblockacl.use</code></td><td>Highlight nearby configured blocks with color-coded particles for 15 seconds</td></tr>
-    <tr><td><code>/rgblock clear</code></td><td>—</td><td><code>regionblockacl.use</code></td><td>Remove all block rules in your current region (double-run confirmation)</td></tr>
-    <tr><td><code>/rgblock trust &lt;add|remove|list&gt; [player]</code></td><td>—</td><td><code>regionblockacl.use</code></td><td>Manage whitelisted players on the block you are looking at</td></tr>
-    <tr><td><code>/rgblock help</code></td><td>—</td><td><code>regionblockacl.use</code></td><td>Display interactive command help</td></tr>
-    <tr><td><code>/rgflags [region|cancel]</code></td><td><code>/regionflags</code>, <code>/rflags</code></td><td><code>regionblockacl.flags</code></td><td>Open the configurable Visual WorldGuard Flags GUI</td></tr>
-    <tr><td><code>/regionblockacl reload</code></td><td><code>/rbaadmin reload</code></td><td><code>regionblockacl.admin</code></td><td>Reload <code>config.yml</code>, <code>flags-gui.yml</code>, language files, and storage</td></tr>
-    <tr><td><code>/regionblockacl info</code></td><td><code>/rbaadmin info</code></td><td><code>regionblockacl.admin</code></td><td>Display plugin version, active storage backend, and rule count</td></tr>
-  </tbody>
-</table>
-
-<table>
-  <thead>
-    <tr><th>Permission</th><th>Default</th><th>Description</th></tr>
-  </thead>
-  <tbody>
-    <tr><td><code>regionblockacl.use</code></td><td><code>true</code></td><td>Allows using <code>/rgblock</code> to configure per-block rules in owned regions</td></tr>
-    <tr><td><code>regionblockacl.limit.&lt;N&gt;</code></td><td>—</td><td>Sets the maximum configured blocks per region (highest positive <code>N</code> wins, e.g. <code>regionblockacl.limit.50</code>)</td></tr>
-    <tr><td><code>regionblockacl.limit.unlimited</code></td><td><code>op</code></td><td>Removes the per-region block rule limit</td></tr>
-    <tr><td><code>regionblockacl.flags</code></td><td><code>true</code></td><td>Allows opening the <code>/rgflags</code> Visual WorldGuard Flags GUI</td></tr>
-    <tr><td><code>regionblockacl.flag.&lt;flag&gt;</code></td><td><code>op</code></td><td>Unlocks toggling <code>&lt;flag&gt;</code> in <code>/rgflags</code> (standard WorldGuard flag permissions also work by default)</td></tr>
-    <tr><td><code>regionblockacl.flag.*</code></td><td><code>op</code></td><td>Unlocks all flags in <code>/rgflags</code> and bypasses Vault costs</td></tr>
-    <tr><td><code>regionblockacl.bypass</code></td><td><code>op</code></td><td>Bypasses all block ACL restrictions, region ownership checks, limits, and flag costs</td></tr>
-    <tr><td><code>regionblockacl.admin</code></td><td><code>op</code></td><td>Grants <code>/regionblockacl reload|info</code> and full administrative access</td></tr>
-  </tbody>
-</table>
-
-<hr>
-
-<details>
-<summary><strong>🇷🇺 Русский</strong></summary>
-
-<p><strong>RegionBlockACL</strong> — самостоятельный аддон к <strong>WorldGuard</strong> для серверов <strong>Paper, Spigot, Purpur и Folia</strong> (<code>1.20.4 – 26.3</code>). Он позволяет владельцам регионов настраивать доступ к <strong>отдельным физическим блокам</strong> внутри привата без создания дочерних регионов и добавляет настраиваемое <strong>54-слотовое визуальное GUI флагов WorldGuard (<code>/rgflags</code>)</strong> с опциональной оплатой через <strong>Vault</strong>:</p>
-
-<ul>
-  <li><strong>Четыре режима доступа (<code>/rgblock</code>):</strong> <code>ALLOW_ALL</code> (открыть для гостей с защитой книг на кафедрах), <code>DENY_GUESTS</code> (закрыть от гостей даже при включённых флагах региона), <code>OWNER_ONLY</code> (только для владельцев, закрыто даже от участников) и <code>WHITELIST</code> (индивидуальный белый список игроков на один блок).</li>
-  <li><strong>Канонизация 1-к-1 и защита от обходов:</strong> двойные сундуки, медные сундуки (<code>1.21.9+</code>), двойные двери и кровати занимают ровно 1 слот лимита. Защищённые блоки устойчивы к ломанию не-владельцами, разрушению опорных блоков, воронкам и вагонеткам с воронкой, присоединению соседних сундуков/дверей, поршням, взрывам и жидкостям.</li>
-  <li><strong>Совместимость с магазинами и автоперевод:</strong> автоматическая защита сундуков <strong>QuickShop-Hikari</strong>, <strong>ChestShop</strong> и табличек-магазинов; названия блоков выводятся на языке клиента Minecraft каждого игрока.</li>
-  <li><strong>Визуальное GUI флагов WorldGuard (<code>/rgflags</code>):</strong> 26 популярных флагов из коробки + сторонние кастомные флаги, индикатор наследования от родительского региона, пресеты погоды и времени, приветствия, сброс двойным кликом и опциональные цены в <strong>Vault</strong>.</li>
-</ul>
-
-<p>Требуется <strong>WorldGuard</strong>; <strong>Vault</strong> опционален. Подробная документация на русском: <a href="https://github.com/Shamanalle/region-block-acl/blob/main/README.ru.md">README.ru.md</a>.</p>
-
-</details>
-
-<hr>
-
-<p style="text-align: center;">
-  <a href="https://github.com/Shamanalle/region-block-acl/issues">Issues</a> ·
-  <a href="https://github.com/Shamanalle/region-block-acl">Source</a> ·
-  <a href="https://github.com/Shamanalle/region-block-acl/blob/main/CHANGELOG.md">Changelog</a> ·
-  <a href="https://github.com/Shamanalle/region-block-acl/blob/main/LICENSE">License: MIT</a>
-</p>
+<p style="text-align: center;">A standalone <a href="https://www.curseforge.com/minecraft/bukkit-plugins/worldguard">WorldGuard</a> addon for <strong>Paper, Purpur, Folia and Spigot</strong> (Minecraft 1.20.4 – 26.3):<br /><strong>control access on individual chests, doors, lecterns, and buttons inside your regions — with per-block whitelists, airtight anti-bypass locks, and a 33-flag Visual WorldGuard Flags GUI.</strong></p>
+<p style="text-align: center;"><img src="https://raw.githubusercontent.com/Shamanalle/region-block-acl/main/docs/images/curseforge/facts.png" alt="Requires WorldGuard (Vault optional). Paper, Purpur, Folia, Spigot. Minecraft 1.20.4 – 26.3, vanilla clients." /></p>
+<p style="text-align: center;">In standard WorldGuard, sharing one door or lectern with guests — or locking a personal vault chest away from fellow region members — means creating messy overlapping child regions. <strong>RegionBlockACL</strong> lets region owners configure individual physical blocks in one click, with zero client mods needed and block names localized automatically into every player's Minecraft client language.</p>
+<p>&nbsp;</p>
+<p style="text-align: center;"><img src="https://raw.githubusercontent.com/Shamanalle/region-block-acl/main/docs/images/curseforge/heading-acl.png" alt="Per-Block Access and Anti-Bypass" /></p>
+<p><span style="color: #f5b841;">✦</span> <strong>Four Per-Block Access Modes (<code>/rgblock</code>)</strong> — toggle interactive editor mode and right-click any chest, Copper Chest (<code>1.21.9+</code>), door, trapdoor, fence gate, button, lever, barrel, shulker box, bed, workstation, or lectern to cycle modes — or press <strong>Shift + Right-Click</strong> for the visual settings menu:</p>
+<p style="padding-left: 22px;"><strong>Allow All</strong> <em>(Mint)</em> — open one block to guests inside a private region without overriding higher-priority foreign regions, while automatically preventing guests from stealing books out of lecterns.<br /><strong>Deny Guests</strong> <em>(Coral)</em> — block non-members even when the region allows <code>use</code> or <code>chest-access</code>, and block hopper-minecart draining.<br /><strong>Owner Only</strong> <em>(Gold)</em> — personal vault lock for region owners only, blocked even for fellow region members.<br /><strong>Whitelist</strong> <em>(Purple)</em> — share a single chest, door, or mechanism with specific trusted players without adding them to the entire region.</p>
+<p><span style="color: #f5b841;">✦</span> <strong>Per-Block Trusted Player Whitelists</strong> — manage trusted players right inside the <strong>Shift + Right-Click</strong> GUI (add by username or pick from online players) or via <code>/rgblock trust &lt;add|remove|list&gt; [player]</code>.</p>
+<p><span style="color: #f5b841;">✦</span> <strong>1-to-1 Physical Block Canonicalization &amp; Airtight Anti-Bypass</strong> — double chests, Copper Chests, double doors, and beds canonicalize to a single anchor and use only <strong>1 limit slot</strong>. Locked and whitelisted blocks resist non-owner breaking, removing supporting blocks underneath or behind them, hoppers, hopper minecarts, adjacent chest/door merging, pistons, explosions, and liquids.</p>
+<p><span style="color: #f5b841;">✦</span> <strong>Chest-Shop Safety &amp; Live Particle Highlights</strong> — automatic soft compatibility hooks protect <strong>QuickShop-Hikari</strong>, <strong>ChestShop</strong>, and configurable sign shops. Color-coded particles highlight rules while editing or for 15 seconds with <code>/rgblock show</code>, and <code>/rgblock list</code> opens a paginated 54-slot overview of your region's configured blocks.</p>
+<p style="text-align: center;"><img src="https://raw.githubusercontent.com/Shamanalle/region-block-acl/main/docs/images/curseforge/block-acl-gui.png" alt="Per-block access mode editor GUI (/rgblock)" /></p>
+<p style="text-align: center;"><em>Shift + Right-Click any supported block in editor mode to choose Allow All, Deny Guests, Owner Only, or Whitelist.</em></p>
+<p style="text-align: center;"><img src="https://raw.githubusercontent.com/Shamanalle/region-block-acl/main/docs/images/curseforge/whitelist-gui.png" alt="Per-block trusted player whitelist GUI" /></p>
+<p style="text-align: center;"><em>Grant trusted friends access to one specific chest or door without adding them as region members.</em></p>
+<p style="text-align: center;"><img src="https://raw.githubusercontent.com/Shamanalle/region-block-acl/main/docs/images/curseforge/particles-edit.png" alt="Interactive particle edit mode highlighting configured blocks" /></p>
+<p style="text-align: center;"><em>Color-coded particles mark every configured block while editing or for 15 seconds with <code>/rgblock show</code>.</em></p>
+<p>&nbsp;</p>
+<p style="text-align: center;"><img src="https://raw.githubusercontent.com/Shamanalle/region-block-acl/main/docs/images/curseforge/heading-flags.png" alt="33-Flag Visual WorldGuard GUI" /></p>
+<p><span style="color: #58d68d;">✦</span> <strong>33 Preconfigured Survival Flags Across Multiple Pages (<code>/rgflags</code>)</strong> — ships with 33 popular WorldGuard flags out of the box (including PvP, doors, containers, explosions, fire, weather, time, farming, crop growth, farmland trampling, mob spawning, water flow, sculk &amp; mushroom growth, chat greetings, and screen titles) cleanly laid out in a paginated 54-slot menu — plus automatic support for <strong>custom third-party WorldGuard flags</strong>.</p>
+<p><span style="color: #58d68d;">✦</span> <strong>Smart Region Controls &amp; Readable Formatting</strong> — auto-opens the highest-priority owned region under your feet (or a paginated selector when you own multiple regions), displays live parent-region inheritance badges, formats custom <code>time-lock</code> tick values as 24-hour clock times (<code>HH:MM</code>), supports safe chat input for greetings/titles (with <code>|</code> subtitle splitting), and includes double-click <strong>Reset All</strong>.</p>
+<p><span style="color: #58d68d;">✦</span> <strong>Optional Vault Economy Pricing &amp; WorldGuard Permission Sync</strong> — assign optional per-flag prices in <code>flags-gui.yml</code> (admins and bypass nodes toggle for free), and automatically honor existing WorldGuard flag permissions alongside <code>regionblockacl.flag.&lt;flag&gt;</code>.</p>
+<p style="text-align: center;"><img src="https://raw.githubusercontent.com/Shamanalle/region-block-acl/main/docs/images/curseforge/flags-gui.png" alt="Multi-page 33-flag Visual WorldGuard Flags GUI (/rgflags)" /></p>
+<p style="text-align: center;"><em>Fully customizable in <code>flags-gui.yml</code> — choose flags, slots, pages, icons, permissions, and optional Vault prices.</em></p>
+<p>&nbsp;</p>
+<p style="text-align: center;"><img src="https://raw.githubusercontent.com/Shamanalle/region-block-acl/main/docs/images/curseforge/heading-install.png" alt="Install and Quick Start" /></p>
+<p><span style="color: #a98bff;">1.</span> Make sure <a href="https://www.curseforge.com/minecraft/bukkit-plugins/worldguard">WorldGuard</a> is installed. <strong>Vault</strong> is optional (only needed if you set flag prices in <code>flags-gui.yml</code>).</p>
+<p><span style="color: #a98bff;">2.</span> Put <code>RegionBlockACL-*.jar</code> into <code>plugins/</code> and restart the server.</p>
+<p><span style="color: #a98bff;">3.</span> Customize storage (SQLite WAL by default, or YAML), rank limits (<code>regionblockacl.limit.&lt;N&gt;</code>), world/region/material filters, and language (English &amp; Russian built in) in <code>plugins/RegionBlockACL/config.yml</code> and <code>flags-gui.yml</code>, then reload live with <code>/regionblockacl reload</code>.</p>
+<p><strong>Key commands:</strong> <code>/rgblock [on|off|toggle|list|show|clear|trust]</code> (<code>regionblockacl.use</code>) · <code>/rgflags [region]</code> (<code>regionblockacl.flags</code>, <code>regionblockacl.flag.&lt;flag&gt;</code>) · <code>/regionblockacl &lt;reload|info&gt;</code> (<code>regionblockacl.admin</code>). Supports <strong>Paper, Purpur, Folia</strong> (<code>folia-supported: true</code>), and <strong>Spigot</strong> across <strong>Minecraft 1.20.4 – 26.3</strong> in a single Java 21 JAR.</p>
+<p>&nbsp;</p>
+<p style="text-align: center;"><strong><a href="https://github.com/Shamanalle/region-block-acl#readme">All settings, commands &amp; permissions</a></strong> · <a href="https://github.com/Shamanalle/region-block-acl/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/Shamanalle/region-block-acl/blob/main/README.ru.md">Русская документация</a> · <a href="https://github.com/Shamanalle/region-block-acl/issues">Report a bug</a> · <a href="https://github.com/Shamanalle/region-block-acl/blob/main/LICENSE">MIT License</a></p>

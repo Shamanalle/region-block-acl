@@ -34,6 +34,14 @@ public interface RegionBlockAclAPI {
     Optional<BlockRule> getRule(Block block);
 
     /**
+     * Fast check indicating whether any per-block ACL rule is currently registered at the given block
+     * (including its canonical double-chest, double-door, or bed anchor).
+     */
+    default boolean hasRuleAt(Block block) {
+        return getRule(block).isPresent();
+    }
+
+    /**
      * Looks up a rule directly by its canonical {@link BlockCoord}.
      */
     Optional<BlockRule> getRule(BlockCoord coord);

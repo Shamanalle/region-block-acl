@@ -1,31 +1,44 @@
 # Store pages / Страницы на площадках
 
-The Modrinth project page is `docs/modrinth.md`: the whole page in English, with the Russian translation collapsed in a `<details>` block at the end. The *Modrinth page* workflow (`.github/workflows/modrinth-page.yml`) uploads `docs/modrinth.md`, the `**Name:**` and `**Summary:**` lines below, and the gallery in `docs/gallery.json` to Modrinth on every change pushed to `main` (needs `MODRINTH_TOKEN` with *Write projects* scope), and uploads `docs/hangar.md` to PaperMC Hangar when `"hangar"` in `.github/publish.json` and `HANGAR_TOKEN` (`edit_page` permission) are set. For CurseForge Bukkit Plugins, open the description editor in source view (`<>`) and paste `docs/curseforge-plugin.html` (all embedded screenshots use `width="840"`, strictly under CurseForge's 850 px limit). All 4 gallery PNGs in `docs/gallery.json` are crisp `1120×625` truecolor screenshots strictly under 1 MiB each so they fit both CurseForge and Modrinth gallery limits.
+The Modrinth project page is `docs/modrinth.md`: the whole page in English, with the Russian translation collapsed in a `<details>` block at the end. The *Modrinth page* workflow (`.github/workflows/modrinth-page.yml`) uploads `docs/modrinth.md`, the `**Name:**` and `**Summary:**` lines below, and the gallery in `docs/gallery.json` to Modrinth on every change pushed to `main` (needs `MODRINTH_TOKEN` with *Write projects* scope), and uploads `docs/hangar.md` to PaperMC Hangar when `"hangar"` in `.github/publish.json` and `HANGAR_TOKEN` (`edit_page` permission) are set.
 
-Страница проекта на Modrinth — `docs/modrinth.md`: вся страница на английском, а русский перевод свёрнут в блок `<details>` в конце. Workflow *Modrinth page* (`.github/workflows/modrinth-page.yml`) выкладывает `docs/modrinth.md`, строки `**Name:**` и `**Summary:**` ниже, а также галерею из `docs/gallery.json` на Modrinth при каждом изменении в `main` (нужен секрет `MODRINTH_TOKEN` с правом *Write projects*), а также обновляет страницу на PaperMC Hangar из `docs/hangar.md`, если заданы `"hangar"` в `.github/publish.json` и секрет `HANGAR_TOKEN` (`edit_page`). На CurseForge (раздел Bukkit Plugins) вставьте `docs/curseforge-plugin.html` в редактор описания в режиме исходного кода (`<>`; все скриншоты используют `width="840"`, строго меньше лимита 850 px). Все 4 скриншота галереи в `docs/gallery.json` имеют разрешение `1120×625` и вес менее 1 МиБ каждый, поэтому подходят и для CurseForge, и для Modrinth.
+For **CurseForge (Bukkit Plugins)**:
+- Paste `docs/curseforge-plugin.html` into the Description editor in source view (`<>`). Every `<img>` in it comes from `docs/images/curseforge/` and is strictly `<= 840 px` wide (under CurseForge's 850 px rejection limit).
+- Upload `docs/images/icon.png` (`512×512`) as the project avatar.
+- Upload the 5 framed `1440×810` cards from `docs/images/gallery/` into the **Images** tab and set `cover.png` as the primary/featured image (do not paste `cover.png` into the Description — CurseForge already shows the primary image above it).
+- Re-render all banners and gallery cards anytime with `python docs/gallery/render.py`.
+
+Страница проекта на Modrinth — `docs/modrinth.md`: вся страница на английском, а русский перевод свёрнут в `<details>` в конце. Workflow *Modrinth page* (`.github/workflows/modrinth-page.yml`) обновляет `docs/modrinth.md`, `**Name:**`, `**Summary:**` и галерею `docs/gallery.json` на Modrinth при каждом пуше в `main`, а также страницу на PaperMC Hangar из `docs/hangar.md`.
+
+Для **CurseForge (раздел Bukkit Plugins)**:
+- Вставьте `docs/curseforge-plugin.html` в редактор описания в режиме исходного кода (`<>`). Все изображения в нём лежат в `docs/images/curseforge/` и имеют фактическую ширину строго `<= 840 px` (ниже лимита CurseForge 850 px).
+- Загрузите `docs/images/icon.png` (`512×512`) как иконку проекта.
+- Загрузите 5 оформленных карточек `1440×810` из `docs/images/gallery/` во вкладку **Images** и выберите `cover.png` как главную обложку.
 
 ---
 
 ## English
 
-**Name:** RegionBlockACL: Per-Block WorldGuard Access & Flags GUI
+**Name:** WorldGuard: Region Block Access & Flags GUI
 
-**Slugs:** Modrinth `region-block-acl` · CurseForge Bukkit Plugin `region-block-acl` · Hangar `RegionBlockACL`
+**Technical plugin name (`plugin.yml` / JAR):** `RegionBlockACL` (`RegionBlockACL-<version>.jar`)
 
-**Summary:** Per-block WorldGuard access control (Allow All, Deny Guests, Owner Only, Whitelist), airtight anti-bypass protection, and a configurable Visual Flags GUI with optional Vault pricing. Paper, Spigot, Purpur & Folia 1.20.4 - 26.3.
+**Slugs:** CurseForge Bukkit Plugin `worldguard-region-block-access` (or `region-block-acl`) · Modrinth `region-block-acl` · Hangar `RegionBlockACL`
 
-**Hangar summary (≤ 120 chars):** Per-block WorldGuard ACL, whitelists, anti-bypass protection & Visual Flags GUI with Vault pricing (1.20.4–26.3).
+**Summary:** Per-block WorldGuard access control (Allow All, Deny Guests, Owner Only, Whitelist), airtight anti-bypass locks, and a 33-flag Visual Flags GUI with Vault pricing. Paper, Purpur, Folia & Spigot 1.20.4–26.3.
+
+**Hangar summary (≤ 120 chars):** Per-block WorldGuard ACL, whitelists, anti-bypass locks & 33-flag Visual Flags GUI with Vault pricing (1.20.4–26.3).
 
 **Categories:**
+- **CurseForge (Bukkit Plugins):** Admin Tools (primary), Anti-Griefing Tools, Mechanics
 - **Modrinth:** Management, Utility, Mechanics
-- **CurseForge (Bukkit Plugins):** Admin Tools, Anti-Griefing Tools, Mechanics
 - **PaperMC Hangar:** Admin Tools, Protection
 
 **Environment:** server-side only (Modrinth: *Client: unsupported, Server: required*). Vanilla clients join with nothing installed.
 
-**Dependencies:**
-- **Required:** WorldGuard
-- **Optional:** Vault (for optional per-flag economy costs in `/rgflags`), QuickShop-Hikari / ChestShop (automatic chest-shop protection compatibility)
+**Relations / Dependencies:**
+- **Required Dependency:** WorldGuard (`worldguard`)
+- **Optional Dependency:** Vault (`vault`, for optional per-flag economy costs in `/rgflags`), QuickShop-Hikari / ChestShop (automatic chest-shop protection compatibility)
 
 **License:** MIT.
 
@@ -33,13 +46,15 @@ The Modrinth project page is `docs/modrinth.md`: the whole page in English, with
 
 **Icon:** `docs/images/icon.png` (512×512).
 
+**Gallery (`docs/images/gallery/`):** `cover.png` (primary/featured), `card-acl.png`, `card-whitelist.png`, `card-particles.png`, `card-flags.png` (all `1440×810`, `< 1 MiB` each).
+
 ## Русский
 
-**Название:** RegionBlockACL: Per-Block WorldGuard Access & Flags GUI
+**Название на площадках:** WorldGuard: Region Block Access & Flags GUI
 
-**Краткое описание** (на площадках на английском, строка `**Summary:**` выше, укладывается в лимит 250 у CurseForge и 256 у Modrinth). Перевод: Точечный контроль доступа к блокам WorldGuard (Allow All, Deny Guests, Owner Only, Whitelist), полная защита от обходов и настраиваемое визуальное GUI флагов с опциональной оплатой через Vault. Paper, Spigot, Purpur и Folia 1.20.4 - 26.3.
+**Краткое описание** (на площадках на английском, строка `**Summary:**` выше — 208 символов, укладывается в лимит 250 у CurseForge и 256 у Modrinth). Перевод: Точечный контроль доступа к отдельным блокам WorldGuard (Allow All, Deny Guests, Owner Only, Whitelist), полная защита от обходов и визуальное GUI на 33 флага с оплатой через Vault. Paper, Purpur, Folia и Spigot 1.20.4–26.3.
 
-**Категории:** Management, Utility, Mechanics (CurseForge: Admin Tools, Anti-Griefing Tools, Mechanics; Hangar: Admin Tools, Protection).
+**Категории:** CurseForge — Admin Tools (основная), Anti-Griefing Tools, Mechanics; Modrinth — Management, Utility, Mechanics; Hangar — Admin Tools, Protection.
 
 **Окружение:** только серверное (Modrinth: *Client: unsupported, Server: required*). Ванильным клиентам ничего устанавливать не нужно.
 
@@ -52,3 +67,5 @@ The Modrinth project page is `docs/modrinth.md`: the whole page in English, with
 **Ссылки:** исходники `https://github.com/Shamanalle/region-block-acl`, issues `https://github.com/Shamanalle/region-block-acl/issues`, список изменений `https://github.com/Shamanalle/region-block-acl/blob/main/CHANGELOG.md`.
 
 **Иконка:** `docs/images/icon.png` (512×512).
+
+**Галерея (`docs/images/gallery/`):** `cover.png` (главная), `card-acl.png`, `card-whitelist.png`, `card-particles.png`, `card-flags.png`.

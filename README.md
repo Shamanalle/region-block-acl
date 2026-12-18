@@ -2,11 +2,11 @@
 
 ![RegionBlockACL](docs/images/social-preview.png)
 
-# RegionBlockACL
+# WorldGuard: Region Block Access & Flags GUI (`RegionBlockACL`)
 
 **English** · [Русский](README.ru.md)
 
-**Per-Block Access Control, Whitelists & Visual WorldGuard Flags GUI for Minecraft**
+**Per-Block WorldGuard Access Control, Trusted Player Whitelists, Anti-Bypass Locks & Multi-Page 33-Flag GUI**
 
 [![Modrinth](https://img.shields.io/badge/Modrinth-plugin-1BD96A?logo=modrinth&logoColor=white)](https://modrinth.com/plugin/region-block-acl)
 [![CurseForge Plugin](https://img.shields.io/badge/CurseForge-plugin-F16436?logo=curseforge&logoColor=white)](https://www.curseforge.com/minecraft/bukkit-plugins/region-block-acl)
@@ -69,10 +69,10 @@
 - **Soft Chest-Shop Compatibility:** Automatically detects and respects QuickShop-Hikari, ChestShop, and configurable sign-shop headers so shop chests cannot be tampered with.
 - **Automatic Client Localization:** Block names use native translatable components so every player sees block names in their own Minecraft client language.
 
-### 3. Configurable Visual WorldGuard Flags GUI (`/rgflags`)
-- Driven 100% by `flags-gui.yml` with **26 survival-friendly WorldGuard flags** preconfigured out of the box—plus automatic support for **custom third-party WorldGuard flags**!
+### 3. Configurable Multi-Page Visual WorldGuard Flags GUI (`/rgflags`)
+- Driven 100% by `flags-gui.yml` with **33 survival-friendly WorldGuard flags** preconfigured across 2 clean pages (including farming, crop growth, farmland trampling, soil drying, mob spawning, water flow, sculk & mushroom growth, weather, time, greetings, and titles)—plus automatic support for **custom third-party WorldGuard flags** and unlimited extra pages!
 - Smart region resolution: opens the highest-priority owned region under your feet, or displays a paginated region selector when you own multiple regions.
-- Shows live flag states, **parent-region inheritance indicators**, cyclic weather & time presets, double-click **Reset All** confirmation, and safe chat input for `greeting`, `farewell`, `greeting-title`, and `farewell-title` (with `|` title/subtitle splitting and `&k` obfuscation stripping).
+- Shows live flag states, **parent-region inheritance indicators**, cyclic weather & time presets, human-readable **24-hour clock formatting (`HH:MM`)** for custom `time-lock` tick values, double-click **Reset All** confirmation, and safe chat input for `greeting`, `farewell`, `greeting-title`, and `farewell-title` (with `|` title/subtitle splitting and `&k` obfuscation stripping).
 - **Optional Vault Economy Hook:** Assign optional prices to any flag in `flags-gui.yml` (with free bypass for admins).
 
 ### 4. Production-Ready Architecture
@@ -138,12 +138,13 @@ gui:
   size: 54
   border-material: ORANGE_STAINED_GLASS_PANE
   inner-material: GRAY_STAINED_GLASS_PANE
-  reset-all-slot: 43
+  reset-all-slot: 53
   check-worldguard-permissions: true
   charge-on-reset: false
 
 flags:
   pvp:
+    page: 1
     slot: 10
     kind: STATE
     icon: IRON_SWORD
@@ -151,14 +152,16 @@ flags:
     cost: 0.0
 
   weather-lock:
-    slot: 37
+    page: 1
+    slot: 40
     kind: WEATHER
     icon: LIGHTNING_ROD
     permission: regionblockacl.flag.weather-lock
     cost: 250.0
 
   greeting-title:
-    slot: 40
+    page: 2
+    slot: 10
     kind: TITLE
     icon: NAME_TAG
     permission: regionblockacl.flag.greeting-title
@@ -229,7 +232,7 @@ cd region-block-acl
 The ready-to-install plugin JAR is written to:
 
 ```text
-bukkit/build/libs/RegionBlockACL-1.0.0.jar
+bukkit/build/libs/RegionBlockACL-1.1.0.jar
 ```
 
 ---

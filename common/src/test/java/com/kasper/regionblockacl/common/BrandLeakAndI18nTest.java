@@ -47,7 +47,7 @@ final class BrandLeakAndI18nTest {
     private static final Pattern TOPIC_PATTERN = Pattern.compile("^[a-z0-9][a-z0-9-]{0,49}$");
     private static final Pattern STORE_NAME_LINE = Pattern.compile("(?m)^\\*\\*Name:\\*\\*\\s*(.+)$");
     private static final Pattern STORE_SUMMARY_LINE = Pattern.compile("(?m)^\\*\\*Summary:\\*\\*\\s*(.+)$");
-    private static final Pattern DOC_IMAGE_PATH = Pattern.compile("docs/images/[a-zA-Z0-9_.-]+\\.png");
+    private static final Pattern DOC_IMAGE_PATH = Pattern.compile("docs/images/[a-zA-Z0-9_./-]+\\.png");
     private static final Pattern HTML_IMG_WIDTH = Pattern.compile("<img\\b[^>]*\\bwidth\\s*=\\s*\"(\\d+)\"[^>]*>");
 
     private static final List<String> FORBIDDEN_TOKENS = List.of(
@@ -68,6 +68,7 @@ final class BrandLeakAndI18nTest {
             "Contraband" + "Spec",
             "chat-" + "items",
             "mob-" + "senses",
+            "voice-" + "physics",
             "Aegis" + "2FA",
             "Co-" + "Authored-By",
             "Claude-" + "Session",
@@ -83,7 +84,7 @@ final class BrandLeakAndI18nTest {
     );
 
     private static final Set<String> BINARY_EXTENSIONS = Set.of(
-            ".png", ".jpg", ".jpeg", ".gif", ".ico", ".jar", ".class", ".zip", ".db", ".sqlite"
+            ".png", ".jpg", ".jpeg", ".gif", ".ico", ".jar", ".class", ".zip", ".db", ".sqlite", ".woff2"
     );
 
     private static Path repoRoot;
@@ -289,21 +290,29 @@ final class BrandLeakAndI18nTest {
         assertTrue(limits.containsKey("default-limit"));
         assertTrue(limits.containsKey("max-whitelist-per-block"));
 
-        // 3. flags-gui.yml
+        // 3. flags-gui.yml (33 survival flags across 2 clean pages)
         Map<String, Object> flagsGui = loadYamlMap(repoRoot.resolve("bukkit/src/main/resources/flags-gui.yml"));
         Map<String, Object> gui = asMap(flagsGui.get("gui"));
         assertNotNull(gui);
         assertEquals(54, ((Number) gui.get("size")).intValue());
+        int resetAllSlot = ((Number) gui.get("reset-all-slot")).intValue();
+        assertEquals(53, resetAllSlot, "Expected default reset-all-slot to be 53 for full 28-slot page 1 grid");
         Map<String, Object> flags = asMap(flagsGui.get("flags"));
         assertNotNull(flags);
-        assertTrue(flags.size() >= 20, "Expected rich default flags set in flags-gui.yml");
-        Set<Integer> usedSlots = new LinkedHashSet<>();
+        assertEquals(33, flags.size(), "Expected 33 default survival flags in flags-gui.yml");
+        Set<Integer> reservedSlots = Set.of(4, 45, 47, 49, 51, resetAllSlot);
+        Set<String> usedPageSlots = new LinkedHashSet<>();
         for (Map.Entry<String, Object> entry : flags.entrySet()) {
             Map<String, Object> flagCfg = asMap(entry.getValue());
             assertNotNull(flagCfg, "Flag config must be a map: " + entry.getKey());
+            int page = flagCfg.containsKey("page") ? ((Number) flagCfg.get("page")).intValue() : 1;
+            assertTrue(page >= 1, "Page must be >= 1 for " + entry.getKey());
             int slot = ((Number) flagCfg.get("slot")).intValue();
             assertTrue(slot >= 0 && slot < 54, "Slot out of bounds for " + entry.getKey());
-            assertTrue(usedSlots.add(slot), "Duplicate slot " + slot + " in flags-gui.yml (" + entry.getKey() + ")");
+            assertFalse(reservedSlots.contains(slot),
+                    "Flag " + entry.getKey() + " uses reserved navigation slot " + slot);
+            assertTrue(usedPageSlots.add(page + ":" + slot),
+                    "Duplicate page/slot (" + page + ":" + slot + ") in flags-gui.yml (" + entry.getKey() + ")");
         }
 
         // 4. Flat .github/publish.json (Shamanalle standard)
@@ -424,8 +433,9 @@ final class BrandLeakAndI18nTest {
         Matcher summaryMatcher = STORE_SUMMARY_LINE.matcher(storeDesc);
         assertTrue(summaryMatcher.find(), "docs/store-description.md must contain a **Summary:** line");
         String summary = summaryMatcher.group(1).trim();
-        assertTrue(summary.length() >= 3 && summary.length() <= 256,
-                "docs/store-description.md **Summary:** must be 3..256 chars, got " + summary.length());
+        assertTrue(summary.length() >= 3 && summary.length() <= 250,
+                "docs/store-description.md **Summary:** must be 3..250 chars (CurseForge & Modrinth), got "
+                        + summary.length());
         assertTrue(storeDesc.contains("## English") && storeDesc.contains("## Русский"),
                 "docs/store-description.md must include English and Russian sections");
 
@@ -436,14 +446,30 @@ final class BrandLeakAndI18nTest {
             assertLfOnly(docPath);
             String content = Files.readString(docPath, StandardCharsets.UTF_8);
             assertFalse(content.isBlank(), "Store page must not be blank: " + docName);
-            assertTrue(content.contains("<details>"), "Store page should include collapsed Russian section: " + docName);
+            if (docName.endsWith(".html")) {
+                assertFalse(content.contains("<details>"),
+                        "CurseForge strips <details>; keep " + docName + " clean English-only");
+            } else {
+                assertTrue(content.contains("<details>"),
+                        "Store page should include collapsed Russian section: " + docName);
+            }
 
-            Matcher imgRef = DOC_IMAGE_PATH.matcher(content);
+            String activeContent = content.replaceAll("(?s)<!--.*?-->", "");
+            Matcher imgRef = DOC_IMAGE_PATH.matcher(activeContent);
             int refCount = 0;
             while (imgRef.find()) {
                 refCount++;
-                Path target = repoRoot.resolve(imgRef.group());
-                assertTrue(Files.isRegularFile(target), docName + " references missing image: " + imgRef.group());
+                String relImg = imgRef.group();
+                Path target = repoRoot.resolve(relImg);
+                assertTrue(Files.isRegularFile(target), docName + " references missing image: " + relImg);
+                if (docName.endsWith(".html")) {
+                    assertTrue(relImg.startsWith("docs/images/curseforge/"),
+                            docName + " must only embed <=840px assets from docs/images/curseforge/, found: " + relImg);
+                    int actualWidth = readPngWidth(target);
+                    assertTrue(actualWidth <= 840,
+                            docName + " embeds " + relImg + " with actual width " + actualWidth
+                                    + " px (> 840 px CurseForge safe limit)");
+                }
             }
             assertTrue(refCount > 0, docName + " must reference at least one image in docs/images/");
 
@@ -451,7 +477,7 @@ final class BrandLeakAndI18nTest {
                 Matcher widthMatcher = HTML_IMG_WIDTH.matcher(content);
                 while (widthMatcher.find()) {
                     int width = Integer.parseInt(widthMatcher.group(1));
-                    assertTrue(width <= 850, docName + " has <img> width " + width + " > CurseForge 850 px limit");
+                    assertTrue(width <= 840, docName + " has <img> width " + width + " > CurseForge 840 px limit");
                 }
             }
         }
@@ -544,6 +570,7 @@ final class BrandLeakAndI18nTest {
         Path changelogPath = repoRoot.resolve("CHANGELOG.md");
         assertLfOnly(changelogPath);
         String changelog = Files.readString(changelogPath, StandardCharsets.UTF_8);
+        assertTrue(changelog.contains("## [1.1.0]"), "CHANGELOG.md must contain a [1.1.0] release section");
         assertTrue(changelog.contains("## [1.0.0]"), "CHANGELOG.md must contain a [1.0.0] release section");
         int enIdx = changelog.indexOf("### English");
         int ruIdx = changelog.indexOf("### Русский");
@@ -556,6 +583,7 @@ final class BrandLeakAndI18nTest {
                 // Class names
                 "AclEvaluator", "BlockCanonicalizer", "BukkitBlockCanonicalizer", "PermissionLimitResolver",
                 "SqliteRuleStorage", "YamlRuleStorage", "RegionBlockAccessManager", "RegionFlagsMenuManager",
+                "FlagsGuiConfig", "MinecraftTimeFormatter", "hasRuleAt",
                 "WhitelistGuiManager", "VaultEconomyHook", "VersionCompat", "WorldGuardCompat",
                 "FoliaScheduler", "PlatformUi", "PaperPlatformUi", "SpigotPlatformUi", "ChatInputService",
                 // Test / CI / build internals
@@ -615,6 +643,11 @@ final class BrandLeakAndI18nTest {
             assertEquals(expectedHeight, height, "Unexpected PNG height in " + repoRoot.relativize(path));
         }
         return bytes;
+    }
+
+    private static int readPngWidth(Path path) throws IOException {
+        byte[] bytes = assertValidPng(path, -1, -1, ONE_MIB);
+        return ByteBuffer.wrap(bytes, 16, 4).getInt();
     }
 
     private static void assertLfOnly(Path path) throws IOException {

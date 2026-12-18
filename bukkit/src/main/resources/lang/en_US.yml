@@ -239,6 +239,7 @@ flags:
     noon: "Noon (12:00)"
     sunset: "Sunset (18:30)"
     midnight: "Midnight (00:00)"
+    custom-clock: "Custom ({time})"
     custom: "Custom ({ticks} ticks)"
 
   gui:
@@ -249,6 +250,8 @@ flags:
     world-label: "World"
     available-label: "Available flags"
     available-value: "{unlocked} / {total}"
+    page-label: "Page"
+    page-value: "{page} / {total}"
     volume-label: "Volume"
     volume-value: "{volume} blocks"
     action-region-info: "view region info (/rg info)"
@@ -289,6 +292,8 @@ flags:
     selector-open-action: "open flag editor"
     prev-page-desc: "previous regions"
     next-page-desc: "next regions"
+    prev-flags-desc: "previous flags"
+    next-flags-desc: "next flags"
 
   items:
     pvp:
@@ -369,3 +374,24 @@ flags:
     farewell-title:
       name: "Exit Screen Title"
       description: "Large on-screen title shown when leaving the region"
+    trample-blocks:
+      name: "Block Trampling"
+      description: "Trampling farmland and turtle eggs by players or mobs"
+    soil-dry:
+      name: "Farmland Drying"
+      description: "Farmland turning back into dirt without water"
+    crop-growth:
+      name: "Crop Growth"
+      description: "Natural growth of wheat, carrots, potatoes, and crops"
+    mob-spawning:
+      name: "Mob Spawning"
+      description: "Natural spawning of mobs inside region borders"
+    water-flow:
+      name: "Water Flow"
+      description: "Spreading and flowing of water inside the region"
+    sculk-growth:
+      name: "Sculk Spread"
+      description: "Growth of sculk blocks and veins from sculk catalysts"
+    mushroom-growth:
+      name: "Mushroom Growth"
+      description: "Natural spreading of brown and red mushrooms"

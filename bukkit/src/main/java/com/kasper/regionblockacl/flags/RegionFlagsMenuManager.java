@@ -1,6 +1,7 @@
 package com.kasper.regionblockacl.flags;
 
 import com.kasper.regionblockacl.RegionBlockAclPlugin;
+import com.kasper.regionblockacl.common.util.MinecraftTimeFormatter;
 import com.kasper.regionblockacl.config.LangManager;
 import com.kasper.regionblockacl.config.PluginConfig;
 import com.kasper.regionblockacl.flags.FlagsGuiConfig.FlagEntry;
@@ -31,6 +32,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -66,6 +68,9 @@ public final class RegionFlagsMenuManager implements Listener {
             37, 38, 39, 40, 41, 42, 43
     };
 
+    private static final int PREV_PAGE_SLOT = 47;
+    private static final int NEXT_PAGE_SLOT = 51;
+
     private static final Pattern OBFUSCATION_PATTERN = Pattern.compile("(?i)[&§]k");
     private static final Pattern LEGACY_CODE_PATTERN = Pattern.compile("(?i)[&§][0-9a-fk-orx]");
 
@@ -74,7 +79,9 @@ public final class RegionFlagsMenuManager implements Listener {
             "ender-build", "enderman-grief",
             "greet-message", "greeting",
             "farewell-message", "farewell",
-            "greet-title", "greeting-title"
+            "greet-title", "greeting-title",
+            "mushrooms", "mushroom-growth",
+            "mushroom-growth", "mushrooms"
     );
 
     private static final String SOUND_CLICK = "minecraft:ui.button.click";
@@ -89,13 +96,24 @@ public final class RegionFlagsMenuManager implements Listener {
     private record ResolvedFlag(FlagEntry entry, Flag<?> flag) {
     }
 
-    private record ResolvedLayout(List<ResolvedFlag> flags, Map<Integer, ResolvedFlag> bySlot) {
+    private record ResolvedLayout(
+            List<ResolvedFlag> flags,
+            Map<Integer, Map<Integer, ResolvedFlag>> byPageAndSlot,
+            int pageCount
+    ) {
+        Map<Integer, ResolvedFlag> pageSlots(int page) {
+            return byPageAndSlot.getOrDefault(page, Map.of());
+        }
+
+        ResolvedFlag flagAt(int page, int slot) {
+            return pageSlots(page).get(slot);
+        }
     }
 
     private record OwnedRegionRef(String worldName, String regionId, ProtectedRegion region) {
     }
 
-    private record PendingFlagInput(String worldName, String regionId, ResolvedFlag resolved) {
+    private record PendingFlagInput(String worldName, String regionId, ResolvedFlag resolved, int returnPage) {
     }
 
     private record ClearConfirm(String regionKey, long expiresAtMs) {
@@ -179,7 +197,7 @@ public final class RegionFlagsMenuManager implements Listener {
         sendText(player, lang().raw("flags.input.cancelled",
                 "flag", resolveFlagDisplayName(pending.resolved().entry())), ChatUi.MUTED);
         if (reopenEditor && canOpenInContext(player, false)) {
-            openEditorForRef(player, pending.worldName(), pending.regionId());
+            openEditorForRef(player, pending.worldName(), pending.regionId(), pending.returnPage());
         }
     }
 
@@ -275,6 +293,10 @@ public final class RegionFlagsMenuManager implements Listener {
     }
 
     private void openEditorForRef(Player player, String worldName, String regionId) {
+        openEditorForRef(player, worldName, regionId, 0);
+    }
+
+    private void openEditorForRef(Player player, String worldName, String regionId, int requestedPage) {
         if (!canOpenInContext(player, true)) {
             return;
         }
@@ -286,10 +308,14 @@ public final class RegionFlagsMenuManager implements Listener {
             sendText(player, lang().raw("flags.region-unavailable", "region", regionId), ChatUi.CORAL);
             return;
         }
-        openEditorInventory(player, world.getName(), region.getId());
+        openEditorInventory(player, world.getName(), region.getId(), requestedPage);
     }
 
     private void openEditorInventory(Player player, String worldName, String regionId) {
+        openEditorInventory(player, worldName, regionId, 0);
+    }
+
+    private void openEditorInventory(Player player, String worldName, String regionId, int requestedPage) {
         World world = Bukkit.getWorld(worldName);
         RegionManager rm = WorldGuardCompat.getRegionManager(world);
         ProtectedRegion region = rm != null ? WorldGuardCompat.findRegionCaseInsensitive(rm, regionId) : null;
@@ -298,11 +324,15 @@ public final class RegionFlagsMenuManager implements Listener {
             return;
         }
 
-        EditorHolder holder = new EditorHolder(world.getName(), region.getId());
+        ResolvedLayout layout = getLayout();
+        int totalPages = Math.max(1, layout.pageCount());
+        int safePage = Math.max(0, Math.min(requestedPage, totalPages - 1));
+
+        EditorHolder holder = new EditorHolder(world.getName(), region.getId(), safePage);
         UiText title = ChatUi.guiTitle(lang().raw("flags.gui.editor-title", "region", region.getId()));
         Inventory inv = plugin.getPlatformUi().createInventory(holder, flagsConfig.getSize(), title);
         holder.setInventory(inv);
-        renderEditor(inv, player, world, region);
+        renderEditor(inv, player, world, region, safePage);
 
         plugin.getScheduler().runForPlayer(player, () -> {
             if (!player.isOnline()) {
@@ -314,20 +344,25 @@ public final class RegionFlagsMenuManager implements Listener {
         });
     }
 
-    private void renderEditor(Inventory inv, Player player, World world, ProtectedRegion region) {
+    private void renderEditor(Inventory inv, Player player, World world, ProtectedRegion region, int page) {
         PlatformUi ui = plugin.getPlatformUi();
         LangManager lm = lang();
         ResolvedLayout layout = getLayout();
+        int totalPages = Math.max(1, layout.pageCount());
+        int safePage = Math.max(0, Math.min(page, totalPages - 1));
 
         ui.fillBordered54(inv, flagsConfig.getBorderMaterial(), flagsConfig.getInnerMaterial());
 
         int unlocked = 0;
         for (ResolvedFlag resolved : layout.flags()) {
-            boolean hasPerm = hasFlagPermission(player, resolved);
-            if (hasPerm) {
+            if (hasFlagPermission(player, resolved)) {
                 unlocked++;
             }
-            inv.setItem(resolved.entry().slot(), buildFlagItem(player, region, resolved, hasPerm));
+        }
+        for (Map.Entry<Integer, ResolvedFlag> slotEntry : layout.pageSlots(safePage).entrySet()) {
+            ResolvedFlag resolved = slotEntry.getValue();
+            boolean hasPerm = hasFlagPermission(player, resolved);
+            inv.setItem(slotEntry.getKey(), buildFlagItem(player, region, resolved, hasPerm));
         }
 
         List<OwnedRegionRef> ownList = collectPlayerOwnedRegions(player, false);
@@ -344,6 +379,15 @@ public final class RegionFlagsMenuManager implements Listener {
                         "total", String.valueOf(layout.flags().size())),
                 ChatUi.MINT
         ));
+        if (totalPages > 1) {
+            headerLore.add(ChatUi.loreRail(
+                    lm.raw("flags.gui.page-label"),
+                    lm.raw("flags.gui.page-value",
+                            "page", String.valueOf(safePage + 1),
+                            "total", String.valueOf(totalPages)),
+                    ChatUi.CYAN
+            ));
+        }
         headerLore.add(ChatUi.loreRail(
                 lm.raw("flags.gui.volume-label"),
                 lm.raw("flags.gui.volume-value", "volume", ui.formatNumber(volume)),
@@ -396,6 +440,23 @@ public final class RegionFlagsMenuManager implements Listener {
                     ),
                     resetLore,
                     confirming
+            ));
+        }
+
+        if (safePage > 0) {
+            inv.setItem(PREV_PAGE_SLOT, ui.createButton(
+                    Material.PAPER,
+                    ChatUi.text(lm.raw("common.previous-page", "page", String.valueOf(safePage)), ChatUi.CYAN),
+                    List.of(ChatUi.loreAction(lm.raw("common.left-click"), lm.raw("flags.gui.prev-flags-desc"))),
+                    false
+            ));
+        }
+        if (safePage + 1 < totalPages) {
+            inv.setItem(NEXT_PAGE_SLOT, ui.createButton(
+                    Material.PAPER,
+                    ChatUi.text(lm.raw("common.next-page", "page", String.valueOf(safePage + 2)), ChatUi.CYAN),
+                    List.of(ChatUi.loreAction(lm.raw("common.left-click"), lm.raw("flags.gui.next-flags-desc"))),
+                    false
             ));
         }
 
@@ -768,6 +829,22 @@ public final class RegionFlagsMenuManager implements Listener {
             return;
         }
 
+        ResolvedLayout layout = getLayout();
+        if (raw == PREV_PAGE_SLOT && holder.page > 0) {
+            holder.page--;
+            clearConfirms.remove(player.getUniqueId());
+            VersionCompat.playSound(player, SOUND_CLICK, 0.65f, 0.95f);
+            renderEditor(top, player, world, region, holder.page);
+            return;
+        }
+        if (raw == NEXT_PAGE_SLOT && holder.page + 1 < layout.pageCount()) {
+            holder.page++;
+            clearConfirms.remove(player.getUniqueId());
+            VersionCompat.playSound(player, SOUND_CLICK, 0.65f, 1.05f);
+            renderEditor(top, player, world, region, holder.page);
+            return;
+        }
+
         if (raw == 4) {
             if (event.getClick().isRightClick()) {
                 List<OwnedRegionRef> ownList = collectPlayerOwnedRegions(player, false);
@@ -792,11 +869,11 @@ public final class RegionFlagsMenuManager implements Listener {
         }
 
         if (raw == flagsConfig.getResetAllSlot()) {
-            handleResetAllClick(player, top, world, rm, region);
+            handleResetAllClick(player, top, holder.page, world, rm, region);
             return;
         }
 
-        ResolvedFlag resolved = getLayout().bySlot().get(raw);
+        ResolvedFlag resolved = layout.flagAt(holder.page, raw);
         if (resolved == null) {
             return;
         }
@@ -834,7 +911,7 @@ public final class RegionFlagsMenuManager implements Listener {
             clearSingleFlag(region, resolved.flag());
             saveAndRefresh(rm, world, region);
             VersionCompat.playSound(player, SOUND_RESET_SINGLE, 0.55f, 0.9f);
-            renderEditor(top, player, world, region);
+            renderEditor(top, player, world, region, holder.page);
             return;
         }
 
@@ -853,7 +930,7 @@ public final class RegionFlagsMenuManager implements Listener {
                 region.setFlag(sf, next);
                 saveAndRefresh(rm, world, region);
                 VersionCompat.playSound(player, SOUND_CLICK, 0.7f, next == StateFlag.State.ALLOW ? 1.2f : 0.85f);
-                renderEditor(top, player, world, region);
+                renderEditor(top, player, world, region, holder.page);
             }
             case WEATHER -> {
                 RegistryFlag<WeatherType> wf = asWeatherFlag(resolved.flag());
@@ -868,7 +945,7 @@ public final class RegionFlagsMenuManager implements Listener {
                 region.setFlag(wf, next);
                 saveAndRefresh(rm, world, region);
                 VersionCompat.playSound(player, SOUND_CLICK, 0.7f, 1.15f);
-                renderEditor(top, player, world, region);
+                renderEditor(top, player, world, region, holder.page);
             }
             case TIME -> {
                 if (!(resolved.flag() instanceof StringFlag tf)) {
@@ -882,7 +959,7 @@ public final class RegionFlagsMenuManager implements Listener {
                 region.setFlag(tf, next);
                 saveAndRefresh(rm, world, region);
                 VersionCompat.playSound(player, SOUND_CLICK, 0.7f, 1.15f);
-                renderEditor(top, player, world, region);
+                renderEditor(top, player, world, region, holder.page);
             }
             case TEXT, TITLE -> {
                 if (!(resolved.flag() instanceof StringFlag)) {
@@ -895,7 +972,7 @@ public final class RegionFlagsMenuManager implements Listener {
                             "flag", resolveFlagDisplayName(entry)), ChatUi.CORAL);
                     return;
                 }
-                startChatInputPrompt(player, world.getName(), region.getId(), resolved);
+                startChatInputPrompt(player, world.getName(), region.getId(), resolved, holder.page);
             }
         }
     }
@@ -903,6 +980,7 @@ public final class RegionFlagsMenuManager implements Listener {
     private void handleResetAllClick(
             Player player,
             Inventory top,
+            int page,
             World world,
             RegionManager rm,
             ProtectedRegion region
@@ -916,7 +994,7 @@ public final class RegionFlagsMenuManager implements Listener {
         if (prev == null || !prev.regionKey().equals(rKey) || now > prev.expiresAtMs()) {
             clearConfirms.put(uuid, new ClearConfirm(rKey, now + confirmDurationMs));
             VersionCompat.playSound(player, SOUND_CONFIRM, 0.6f, 0.9f);
-            renderEditor(top, player, world, region);
+            renderEditor(top, player, world, region, page);
             return;
         }
         clearConfirms.remove(uuid);
@@ -938,7 +1016,7 @@ public final class RegionFlagsMenuManager implements Listener {
         if (toClear.isEmpty()) {
             VersionCompat.playSound(player, SOUND_CLICK, 0.6f, 0.9f);
             sendText(player, lang().raw("flags.reset-all-none", "region", region.getId()), ChatUi.SAND);
-            renderEditor(top, player, world, region);
+            renderEditor(top, player, world, region, page);
             return;
         }
 
@@ -948,7 +1026,7 @@ public final class RegionFlagsMenuManager implements Listener {
                 sendText(player, lang().raw("flags.economy.not-enough",
                         "cost", economyHook.format(totalCost),
                         "flag", lang().raw("flags.gui.reset-all-title")), ChatUi.CORAL);
-                renderEditor(top, player, world, region);
+                renderEditor(top, player, world, region, page);
                 return;
             }
             if (!economyHook.withdraw(player, totalCost)) {
@@ -956,7 +1034,7 @@ public final class RegionFlagsMenuManager implements Listener {
                 sendText(player, lang().raw("flags.economy.withdraw-failed",
                         "cost", economyHook.format(totalCost),
                         "flag", lang().raw("flags.gui.reset-all-title")), ChatUi.CORAL);
-                renderEditor(top, player, world, region);
+                renderEditor(top, player, world, region, page);
                 return;
             }
             sendText(player, lang().raw("flags.economy.charged-reset-all",
@@ -972,7 +1050,7 @@ public final class RegionFlagsMenuManager implements Listener {
         sendText(player, lang().raw("flags.reset-all-done",
                 "region", region.getId(),
                 "count", String.valueOf(toClear.size())), ChatUi.MINT);
-        renderEditor(top, player, world, region);
+        renderEditor(top, player, world, region, page);
     }
 
     private void handleSelectorClick(Player player, SelectorHolder holder, InventoryClickEvent event) {
@@ -1033,10 +1111,11 @@ public final class RegionFlagsMenuManager implements Listener {
             Player player,
             String worldName,
             String regionId,
-            ResolvedFlag resolved
+            ResolvedFlag resolved,
+            int returnPage
     ) {
         UUID uuid = player.getUniqueId();
-        PendingFlagInput pending = new PendingFlagInput(worldName, regionId, resolved);
+        PendingFlagInput pending = new PendingFlagInput(worldName, regionId, resolved, returnPage);
         pendingInputs.put(uuid, pending);
 
         long timeoutSeconds = Math.max(5, plugin.getPluginConfig().getChatInputTimeoutSeconds());
@@ -1125,7 +1204,7 @@ public final class RegionFlagsMenuManager implements Listener {
                 sendText(player, lang().raw("flags.input.cancelled",
                         "flag", resolveFlagDisplayName(pending.resolved().entry())), ChatUi.MUTED);
                 if (canOpenInContext(player, false)) {
-                    openEditorForRef(player, pending.worldName(), pending.regionId());
+                    openEditorForRef(player, pending.worldName(), pending.regionId(), pending.returnPage());
                 }
                 return;
             }
@@ -1152,12 +1231,12 @@ public final class RegionFlagsMenuManager implements Listener {
             String sanitized = sanitizeFlagText(trimmed, entry.kind() == FlagKind.TITLE, maxLen);
             if (sanitized.isBlank()) {
                 sendText(player, lang().raw("flags.input.empty"), ChatUi.CORAL);
-                openEditorInventory(player, world.getName(), region.getId());
+                openEditorInventory(player, world.getName(), region.getId(), pending.returnPage());
                 return;
             }
 
             if (!chargeIfRequired(player, entry, false)) {
-                openEditorInventory(player, world.getName(), region.getId());
+                openEditorInventory(player, world.getName(), region.getId(), pending.returnPage());
                 return;
             }
 
@@ -1180,7 +1259,7 @@ public final class RegionFlagsMenuManager implements Listener {
                     "flag", resolveFlagDisplayName(entry),
                     "region", region.getId()), ChatUi.MINT);
             if (canOpenInContext(player, false)) {
-                openEditorInventory(player, world.getName(), region.getId());
+                openEditorInventory(player, world.getName(), region.getId(), pending.returnPage());
             }
         });
     }
@@ -1450,9 +1529,10 @@ public final class RegionFlagsMenuManager implements Listener {
 
     private ResolvedLayout resolveLayout() {
         List<ResolvedFlag> resolvedList = new ArrayList<>();
-        Map<Integer, ResolvedFlag> bySlot = new LinkedHashMap<>();
+        Map<Integer, Map<Integer, ResolvedFlag>> byPage = new LinkedHashMap<>();
+        int maxPage = 0;
         if (!WorldGuardCompat.isAvailable()) {
-            return new ResolvedLayout(List.of(), Map.of());
+            return new ResolvedLayout(List.of(), Map.of(), 1);
         }
         for (FlagEntry entry : flagsConfig.getEntries()) {
             String lookupName = entry.normalizedFlagName();
@@ -1474,9 +1554,16 @@ public final class RegionFlagsMenuManager implements Listener {
             }
             ResolvedFlag resolved = new ResolvedFlag(entry, wgFlag);
             resolvedList.add(resolved);
-            bySlot.put(entry.slot(), resolved);
+            byPage.computeIfAbsent(entry.page(), k -> new LinkedHashMap<>()).put(entry.slot(), resolved);
+            if (entry.page() > maxPage) {
+                maxPage = entry.page();
+            }
         }
-        return new ResolvedLayout(List.copyOf(resolvedList), Map.copyOf(bySlot));
+        Map<Integer, Map<Integer, ResolvedFlag>> immutablePages = new LinkedHashMap<>();
+        for (Map.Entry<Integer, Map<Integer, ResolvedFlag>> e : byPage.entrySet()) {
+            immutablePages.put(e.getKey(), Map.copyOf(e.getValue()));
+        }
+        return new ResolvedLayout(List.copyOf(resolvedList), Map.copyOf(immutablePages), Math.max(1, maxPage + 1));
     }
 
     private static boolean isCompatibleFlagType(FlagKind kind, Flag<?> flag) {
@@ -1578,6 +1665,10 @@ public final class RegionFlagsMenuManager implements Listener {
                 }
                 return preset.tickValue();
             }
+        }
+        Optional<String> clock = MinecraftTimeFormatter.formatTicksToClock(trimmed);
+        if (clock.isPresent()) {
+            return lang().raw("flags.time.custom-clock", "time", clock.get());
         }
         return lang().raw("flags.time.custom", "ticks", trimmed);
     }
@@ -1768,11 +1859,13 @@ public final class RegionFlagsMenuManager implements Listener {
     private static final class EditorHolder implements InventoryHolder {
         final String worldName;
         final String regionId;
+        int page;
         private Inventory inventory;
 
-        EditorHolder(String worldName, String regionId) {
+        EditorHolder(String worldName, String regionId, int page) {
             this.worldName = worldName;
             this.regionId = regionId;
+            this.page = page;
         }
 
         void setInventory(Inventory inventory) {
