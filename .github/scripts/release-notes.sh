@@ -21,7 +21,7 @@ fi
 
 printf '%s\n\n---\n\n' "$section"
 cat <<'NOTES'
-**Compatibility & installation:** See [Compatibility](https://github.com/Shamanalle/region-block-acl#compatibility) in the README (Paper, Spigot, Purpur, and Folia 1.20.4 – 26.3, requires WorldGuard).
+**Compatibility & installation:** See [Compatibility](https://github.com/Shamanalle/region-block-acl#compatibility) in the README (Paper, Spigot, Purpur, and Folia 1.20.4 – 26.4, requires WorldGuard).
 
-**Совместимость и установка:** См. раздел [Совместимость](https://github.com/Shamanalle/region-block-acl/blob/main/README.ru.md#совместимость) в README (Paper, Spigot, Purpur и Folia 1.20.4 – 26.3, требуется WorldGuard).
+**Совместимость и установка:** См. раздел [Совместимость](https://github.com/Shamanalle/region-block-acl/blob/main/README.ru.md#совместимость) в README (Paper, Spigot, Purpur и Folia 1.20.4 – 26.4, требуется WorldGuard).
 NOTES

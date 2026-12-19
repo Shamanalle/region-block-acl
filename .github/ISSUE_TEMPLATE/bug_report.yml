@@ -7,7 +7,7 @@ body:
     id: minecraft
     attributes:
       label: Minecraft version / Версия Minecraft
-      placeholder: "1.21.11 / 26.3 / 1.21.4 / 1.20.4"
+      placeholder: "26.4 / 1.21.11 / 1.21.4 / 1.20.4"
     validations:
       required: true
   - type: dropdown

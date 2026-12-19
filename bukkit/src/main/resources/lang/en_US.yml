@@ -56,6 +56,7 @@ block:
   deny-liquid: "✖ You cannot place liquid on a block protected by a personal lock."
   deny-hopper-under: "✖ You cannot place a hopper underneath a locked block."
   deny-hopper-into: "✖ You cannot point a hopper into a locked block."
+  deny-jukebox-under: "✖ You cannot place a jukebox underneath a locked chest."
   deny-attach-chest-owner: "✖ You cannot attach a chest to a locked chest."
   deny-attach-chest-protected: "✖ You cannot attach a chest to a protected chest."
   deny-expand-chest: "✖ You cannot expand a protected double chest outside its region."

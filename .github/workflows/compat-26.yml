@@ -59,7 +59,7 @@ jobs:
           echo "Detected bytecode major version: $MAJOR"
           test "$MAJOR" -eq 65
 
-      - name: Verify Copper Chest & 1.21.9–26.3 version-safe reflection guards
+      - name: Verify Copper Chest & 1.21.9–26.4 version-safe reflection guards
         run: |
           JAR=$(ls bukkit/build/libs/RegionBlockACL-*.jar | grep -vE -- '-(thin|plain)\.jar$' | head -n 1)
           test -n "$JAR" && test -f "$JAR"

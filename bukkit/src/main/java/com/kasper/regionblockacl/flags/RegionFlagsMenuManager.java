@@ -57,7 +57,7 @@ import org.bukkit.inventory.ItemStack;
 /**
  * Configurable 54-slot Visual WorldGuard Flags GUI ({@code /rgflags}), driven by
  * {@code flags-gui.yml} with optional Vault economy integration, dynamic WorldGuard flag
- * resolution across MC 1.20.4–26.3, Folia-safe scheduling, and safe chat input for text/title flags.
+ * resolution across MC 1.20.4–26.4, Folia-safe scheduling, and safe chat input for text/title flags.
  */
 public final class RegionFlagsMenuManager implements Listener {
 

@@ -7,6 +7,20 @@ and the project uses [Semantic Versioning](https://semver.org/).
 Все заметные изменения проекта записываются в этот файл. Каждая версия описана сначала на английском,
 затем на русском.
 
+## [1.1.1] - 2026-04-19
+
+### English
+
+#### Added
+- **Minecraft `26.4` & `26.4.1` support:** verified compatibility on Paper `26.4` with WorldGuard `7.0.22` and Java 25 across the full `1.20.4 – 26.4` universal JAR.
+- **Anti-bypass protection for Minecraft `26.4` Jukebox Playlists:** non-owners can no longer place a jukebox directly underneath an **Owner Only** or **Whitelist** chest, trapped chest, or Copper Chest to pull music discs out of a locked container.
+
+### Русский
+
+#### Добавлено
+- **Поддержка Minecraft `26.4` и `26.4.1`:** подтверждена полная совместимость на Paper `26.4` с WorldGuard `7.0.22` и Java 25 в рамках одного универсального JAR для `1.20.4 – 26.4`.
+- **Защита от обхода через плейлисты проигрывателя в Minecraft `26.4`:** игроки без прав владельца больше не могут поставить проигрыватель прямо под закрытый сундук, сундук-ловушку или медный сундук в режимах **Только владелец** или **Белый список**, чтобы вытягивать из него пластинки.
+
 ## [1.1.0] - 2026-04-19
 
 ### English

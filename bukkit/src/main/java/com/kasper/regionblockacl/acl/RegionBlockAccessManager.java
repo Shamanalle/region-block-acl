@@ -1088,6 +1088,19 @@ public final class RegionBlockAccessManager implements Listener, CommandExecutor
             }
         }
 
+        // Minecraft 26.4+ Jukebox Playlists pull music discs directly from a chest or Copper Chest above.
+        if (type == Material.JUKEBOX && !bypass) {
+            Block above = placed.getRelative(BlockFace.UP);
+            if (BukkitBlockCanonicalizer.isChestMaterial(above.getType())) {
+                BlockRule aboveRule = lookupValidRule(above);
+                if (AclEvaluator.isProtectedFromHopperPlace(aboveRule, false, isOwnerOfRule(player, above.getWorld(), aboveRule))) {
+                    event.setCancelled(true);
+                    ui.sendMessage(player, ChatUi.text(lang.raw("block.deny-jukebox-under"), ChatUi.CORAL));
+                    return;
+                }
+            }
+        }
+
         if (BukkitBlockCanonicalizer.isChestMaterial(type)) {
             if (!bypass) {
                 for (BlockFace face : BukkitBlockCanonicalizer.HORIZONTAL_FACES) {

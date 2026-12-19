@@ -20,7 +20,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 /**
- * Cross-version compatibility layer spanning Paper, Spigot, Purpur, and Folia from MC 1.20.4 through 26.3+.
+ * Cross-version compatibility layer spanning Paper, Spigot, Purpur, and Folia from MC 1.20.4 through 26.4+.
  */
 public final class VersionCompat {
 
