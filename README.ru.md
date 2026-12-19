@@ -9,7 +9,7 @@
 **Точечный контроль доступа к блокам WorldGuard, белые списки, защита от обходов и GUI на 33 флага**
 
 [![Modrinth](https://img.shields.io/badge/Modrinth-плагин-1BD96A?logo=modrinth&logoColor=white)](https://modrinth.com/plugin/region-block-acl)
-[![CurseForge Plugin](https://img.shields.io/badge/CurseForge-плагин-F16436?logo=curseforge&logoColor=white)](https://www.curseforge.com/minecraft/bukkit-plugins/region-block-acl)
+[![CurseForge Plugin](https://img.shields.io/badge/CurseForge-плагин-F16436?logo=curseforge&logoColor=white)](https://www.curseforge.com/projects/1885512)
 [![Hangar](https://img.shields.io/badge/Hangar-PaperMC-2196F3?logo=papermc&logoColor=white)](https://hangar.papermc.io/Shamanalle/RegionBlockACL)
 [![GitHub Release](https://img.shields.io/github/v/release/Shamanalle/region-block-acl?logo=github&color=brightgreen&include_prereleases)](https://github.com/Shamanalle/region-block-acl/releases)
 [![In-game tests](https://github.com/Shamanalle/region-block-acl/actions/workflows/ingame.yml/badge.svg)](https://github.com/Shamanalle/region-block-acl/actions/workflows/ingame.yml)
