@@ -1,4 +1,4 @@
-A standalone **WorldGuard** addon for **Paper, Purpur, Folia and Spigot** (Minecraft `1.20.4 – 26.4`, Java 21) that gives region owners **per-block access control, per-block trusted player whitelists, airtight anti-bypass locks, and a multi-page 33-flag Visual WorldGuard Flags GUI (`/rgflags`) with optional Vault pricing.**
+A standalone **WorldGuard** addon for **Paper, Purpur, Folia and Spigot** (Minecraft `1.20.4 – 26.4.1`, Java 21) that gives region owners **per-block access control, per-block trusted player whitelists, airtight anti-bypass locks, and a multi-page 33-flag Visual WorldGuard Flags GUI (`/rgflags`) with optional Vault pricing.**
 
 Players **need nothing installed** — vanilla clients join out of the box, and block names automatically render in each player's own Minecraft client language.
 
@@ -30,7 +30,7 @@ Players **need nothing installed** — vanilla clients join out of the box, and 
 2. Drop `RegionBlockACL-<version>.jar` into `plugins/` and start the server.
 3. Configure storage (`SQLITE` WAL mode by default, or `YAML`), limits, filters, and language (`en_US` / `ru_RU`) in `plugins/RegionBlockACL/config.yml`, and customize flag pages/slots/prices in `flags-gui.yml`. Reload live with `/regionblockacl reload`.
 
-- **Platforms:** Paper, Purpur, **Folia** (`folia-supported: true`), Spigot — one JAR for **Minecraft 1.20.4 – 26.4** (Java 21).
+- **Platforms:** Paper, Purpur, **Folia** (`folia-supported: true`), Spigot — one JAR for **Minecraft 1.20.4 – 26.4.1** (Java 21).
 - **Key permissions:** `regionblockacl.use` (`true`), `regionblockacl.limit.<N>`, `regionblockacl.flags` (`true`), `regionblockacl.flag.<flag>` / `regionblockacl.flag.*`, `regionblockacl.bypass`, `regionblockacl.admin`.
 
 **[All commands, permissions & configuration →](https://github.com/Shamanalle/region-block-acl#readme)** · [Changelog](https://github.com/Shamanalle/region-block-acl/blob/main/CHANGELOG.md) · [Questions and problems](https://github.com/Shamanalle/region-block-acl#questions-and-problems) · [Report a bug](https://github.com/Shamanalle/region-block-acl/issues)
@@ -40,7 +40,7 @@ Players **need nothing installed** — vanilla clients join out of the box, and 
 <details>
 <summary><b>🇷🇺 Русский</b></summary>
 
-Самостоятельный аддон к **WorldGuard** для **Paper, Purpur, Folia и Spigot** (Minecraft `1.20.4 – 26.4`, Java 21): **точечный контроль доступа к отдельным блокам, белые списки игроков на блок, полная защита от обходов и многостраничное 54-слотовое визуальное GUI на 33 флага WorldGuard (`/rgflags`) с опциональной оплатой через Vault.**
+Самостоятельный аддон к **WorldGuard** для **Paper, Purpur, Folia и Spigot** (Minecraft `1.20.4 – 26.4.1`, Java 21): **точечный контроль доступа к отдельным блокам, белые списки игроков на блок, полная защита от обходов и многостраничное 54-слотовое визуальное GUI на 33 флага WorldGuard (`/rgflags`) с опциональной оплатой через Vault.**
 
 Игрокам **не нужно ничего устанавливать** — подходят обычные ванильные клиенты, а названия блоков автоматически переводятся на язык клиента Minecraft каждого игрока.
 

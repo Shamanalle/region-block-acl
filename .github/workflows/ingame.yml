@@ -49,6 +49,8 @@ jobs:
             java: '21'
           - mc_version: '26.4'
             java: '25'
+          - mc_version: '26.4.1'
+            java: '25'
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

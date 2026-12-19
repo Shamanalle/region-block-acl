@@ -68,4 +68,4 @@ jobs:
           # 4. Verify plugin.yml declares api-version: 1.20 and folia-supported: true
           unzip -p "$JAR" plugin.yml | grep -q "api-version:.*1\.20"
           unzip -p "$JAR" plugin.yml | grep -q "folia-supported: true"
-          echo "Spigot & 1.20.4–26.4 ABI audit passed."
+          echo "Spigot & 1.20.4–26.4.1 ABI audit passed."

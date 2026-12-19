@@ -13,7 +13,7 @@
 [![Hangar](https://img.shields.io/badge/Hangar-PaperMC-2196F3?logo=papermc&logoColor=white)](https://hangar.papermc.io/Shamanalle/RegionBlockACL)
 [![GitHub Release](https://img.shields.io/github/v/release/Shamanalle/region-block-acl?logo=github&color=brightgreen&include_prereleases)](https://github.com/Shamanalle/region-block-acl/releases)
 [![In-game tests](https://github.com/Shamanalle/region-block-acl/actions/workflows/ingame.yml/badge.svg)](https://github.com/Shamanalle/region-block-acl/actions/workflows/ingame.yml)
-[![Minecraft](https://img.shields.io/badge/Minecraft-1.20.4%20%E2%80%93%2026.4-blue.svg)](#compatibility)
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.20.4%20%E2%80%93%2026.4.1-blue.svg)](#compatibility)
 [![Platforms](https://img.shields.io/badge/Platforms-Paper%20%C2%B7%20Spigot%20%C2%B7%20Purpur%20%C2%B7%20Folia-7c8cff.svg)](#compatibility)
 [![Java](https://img.shields.io/badge/Java-21-F97316.svg)](https://adoptium.net/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -76,7 +76,7 @@
 - **Optional Vault Economy Hook:** Assign optional prices to any flag in `flags-gui.yml` (with free bypass for admins).
 
 ### 4. Production-Ready Architecture
-- **Platforms:** Native **Paper, Spigot, Purpur, and Folia** (`1.20.4 – 26.4`, `folia-supported: true`, Java 21).
+- **Platforms:** Native **Paper, Spigot, Purpur, and Folia** (`1.20.4 – 26.4.1`, `folia-supported: true`, Java 21).
 - **Storage:** High-concurrency **SQLite (WAL mode)** by default, or **YAML** storage—switchable in `config.yml`.
 - **Dynamic Limits & Filters:** Grant custom per-region block quotas with `regionblockacl.limit.<N>`, configure allowed/blocked worlds, blocked regions, and blocked materials, and switch between built-in **English (`en_US`)** and **Russian (`ru_RU`)** locales.
 
@@ -88,9 +88,9 @@ One universal plugin JAR (`RegionBlockACL-<version>.jar`) covers all supported p
 
 | Server | Minecraft | Java | Dependencies |
 | :--- | :---: | :---: | :--- |
-| **Paper, Purpur** | `1.20.4 – 26.4` | Java 21 | **WorldGuard** (required); **Vault**, **QuickShop-Hikari**, **ChestShop** (optional) |
-| **Folia** | `1.20.4 – 26.4` | Java 21 | Native `folia-supported: true`; **WorldGuard** (required) |
-| **Spigot** | `1.20.4 – 26.4` | Java 21 | **WorldGuard** (required); **Vault**, **QuickShop-Hikari**, **ChestShop** (optional) |
+| **Paper, Purpur** | `1.20.4 – 26.4.1` | Java 21 | **WorldGuard** (required); **Vault**, **QuickShop-Hikari**, **ChestShop** (optional) |
+| **Folia** | `1.20.4 – 26.4.1` | Java 21 | Native `folia-supported: true`; **WorldGuard** (required) |
+| **Spigot** | `1.20.4 – 26.4.1` | Java 21 | **WorldGuard** (required); **Vault**, **QuickShop-Hikari**, **ChestShop** (optional) |
 
 Drop `RegionBlockACL-<version>.jar` into your server's `plugins/` folder alongside **WorldGuard**, restart, and customize `plugins/RegionBlockACL/config.yml` and `flags-gui.yml`.
 

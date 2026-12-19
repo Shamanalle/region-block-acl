@@ -109,7 +109,7 @@ def main() -> None:
                             ("accent", "#f5b841"),
                             ("fact", "Requires|WorldGuard (Vault optional)"),
                             ("fact", "Servers|Paper · Purpur · Folia · Spigot"),
-                            ("fact", "Minecraft|1.20.4 – 26.4 · Vanilla clients"),
+                            ("fact", "Minecraft|1.20.4 – 26.4.1 · Vanilla clients"),
                         ],
                     ),
                     (
@@ -170,7 +170,7 @@ def main() -> None:
                             ("chip", "33-Flag GUI"),
                             ("chip", "Folia Ready"),
                             ("shot", "../images/block-acl-gui.png"),
-                            ("loaders", "<b>Paper · Purpur · Folia · Spigot</b> &nbsp;·&nbsp; Minecraft 1.20.4 – 26.4"),
+                            ("loaders", "<b>Paper · Purpur · Folia · Spigot</b> &nbsp;·&nbsp; Minecraft 1.20.4 – 26.4.1"),
                         ],
                     ),
                     (

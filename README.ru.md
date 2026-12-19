@@ -13,7 +13,7 @@
 [![Hangar](https://img.shields.io/badge/Hangar-PaperMC-2196F3?logo=papermc&logoColor=white)](https://hangar.papermc.io/Shamanalle/RegionBlockACL)
 [![GitHub Release](https://img.shields.io/github/v/release/Shamanalle/region-block-acl?logo=github&color=brightgreen&include_prereleases)](https://github.com/Shamanalle/region-block-acl/releases)
 [![In-game tests](https://github.com/Shamanalle/region-block-acl/actions/workflows/ingame.yml/badge.svg)](https://github.com/Shamanalle/region-block-acl/actions/workflows/ingame.yml)
-[![Minecraft](https://img.shields.io/badge/Minecraft-1.20.4%20%E2%80%93%2026.4-blue.svg)](#совместимость)
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.20.4%20%E2%80%93%2026.4.1-blue.svg)](#совместимость)
 [![Platforms](https://img.shields.io/badge/Platforms-Paper%20%C2%B7%20Spigot%20%C2%B7%20Purpur%20%C2%B7%20Folia-7c8cff.svg)](#совместимость)
 [![Java](https://img.shields.io/badge/Java-21-F97316.svg)](https://adoptium.net/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -76,7 +76,7 @@
 - **Опциональная интеграция с Vault:** Назначайте цену переключения для любых флагов в `flags-gui.yml` (администраторы меняют флаги бесплатно).
 
 ### 4. Современная архитектура
-- **Платформы:** Полная поддержка **Paper, Spigot, Purpur и Folia** (`1.20.4 – 26.4`, `folia-supported: true`, Java 21).
+- **Платформы:** Полная поддержка **Paper, Spigot, Purpur и Folia** (`1.20.4 – 26.4.1`, `folia-supported: true`, Java 21).
 - **Хранилище:** Быстрая база **SQLite (режим WAL)** по умолчанию или **YAML** — на выбор в `config.yml`.
 - **Гибкие лимиты и локализация:** Лимиты через права `regionblockacl.limit.<N>`, списки разрешённых/запрещённых миров, регионов и блоков, а также встроенные переводы **English (`en_US`)** и **Русский (`ru_RU`)**.
 
@@ -88,9 +88,9 @@
 
 | Сервер | Minecraft | Java | Зависимости |
 | :--- | :---: | :---: | :--- |
-| **Paper, Purpur** | `1.20.4 – 26.4` | Java 21 | **WorldGuard** (обязательно); **Vault**, **QuickShop-Hikari**, **ChestShop** (опционально) |
-| **Folia** | `1.20.4 – 26.4` | Java 21 | Нативно `folia-supported: true`; **WorldGuard** (обязательно) |
-| **Spigot** | `1.20.4 – 26.4` | Java 21 | **WorldGuard** (обязательно); **Vault**, **QuickShop-Hikari**, **ChestShop** (опционально) |
+| **Paper, Purpur** | `1.20.4 – 26.4.1` | Java 21 | **WorldGuard** (обязательно); **Vault**, **QuickShop-Hikari**, **ChestShop** (опционально) |
+| **Folia** | `1.20.4 – 26.4.1` | Java 21 | Нативно `folia-supported: true`; **WorldGuard** (обязательно) |
+| **Spigot** | `1.20.4 – 26.4.1` | Java 21 | **WorldGuard** (обязательно); **Vault**, **QuickShop-Hikari**, **ChestShop** (опционально) |
 
 Положите `RegionBlockACL-<версия>.jar` в папку `plugins/` сервера вместе с **WorldGuard**, перезапустите сервер и настройте `plugins/RegionBlockACL/config.yml` и `flags-gui.yml`.
 

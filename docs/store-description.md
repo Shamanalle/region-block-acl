@@ -25,9 +25,9 @@ For **CurseForge (Bukkit Plugins)**:
 
 **Slugs:** CurseForge Bukkit Plugin `worldguard-region-block-access` (or `region-block-acl`) · Modrinth `region-block-acl` · Hangar `RegionBlockACL`
 
-**Summary:** Per-block WorldGuard access control (Allow All, Deny Guests, Owner Only, Whitelist), airtight anti-bypass locks, and a 33-flag Visual Flags GUI with Vault pricing. Paper, Purpur, Folia & Spigot 1.20.4–26.4.
+**Summary:** Per-block WorldGuard access control (Allow All, Deny Guests, Owner Only, Whitelist), airtight anti-bypass locks, and a 33-flag Visual Flags GUI with Vault pricing. Paper, Purpur, Folia & Spigot 1.20.4–26.4.1.
 
-**Hangar summary (≤ 120 chars):** Per-block WorldGuard ACL, whitelists, anti-bypass locks & 33-flag Visual Flags GUI with Vault pricing (1.20.4–26.4).
+**Hangar summary (≤ 120 chars):** Per-block WorldGuard ACL, whitelists, anti-bypass locks & 33-flag Visual Flags GUI with Vault pricing (1.20.4–26.4.1).
 
 **Categories:**
 - **CurseForge (Bukkit Plugins):** Admin Tools (primary), Anti-Griefing Tools, Mechanics
@@ -52,7 +52,7 @@ For **CurseForge (Bukkit Plugins)**:
 
 **Название на площадках:** WorldGuard: Region Block Access & Flags GUI
 
-**Краткое описание** (на площадках на английском, строка `**Summary:**` выше — 208 символов, укладывается в лимит 250 у CurseForge и 256 у Modrinth). Перевод: Точечный контроль доступа к отдельным блокам WorldGuard (Allow All, Deny Guests, Owner Only, Whitelist), полная защита от обходов и визуальное GUI на 33 флага с оплатой через Vault. Paper, Purpur, Folia и Spigot 1.20.4–26.4.
+**Краткое описание** (на площадках на английском, строка `**Summary:**` выше — 208 символов, укладывается в лимит 250 у CurseForge и 256 у Modrinth). Перевод: Точечный контроль доступа к отдельным блокам WorldGuard (Allow All, Deny Guests, Owner Only, Whitelist), полная защита от обходов и визуальное GUI на 33 флага с оплатой через Vault. Paper, Purpur, Folia и Spigot 1.20.4–26.4.1.
 
 **Категории:** CurseForge — Admin Tools (основная), Anti-Griefing Tools, Mechanics; Modrinth — Management, Utility, Mechanics; Hangar — Admin Tools, Protection.
 

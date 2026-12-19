@@ -3,7 +3,7 @@
 ## Project Identity
 - **Project Name:** `RegionBlockACL`
 - **GitHub / Maven Identity:** Author `Shamanalle`, `maven_group=com.kasper.regionblockacl`, license `MIT`.
-- **Target Ecosystem:** `Paper · Spigot · Purpur · Folia` **`1.20.4 – 26.4`** (Java 21 bytecode, `depend: [WorldGuard]`, `folia-supported: true`).
+- **Target Ecosystem:** `Paper · Spigot · Purpur · Folia` **`1.20.4 – 26.4.1`** (Java 21 bytecode, `depend: [WorldGuard]`, `folia-supported: true`).
 - **Modular Layout:**
   - `:common` — pure-Java ACL rule engine (`ALLOW_ALL`, `DENY_GUESTS`, `OWNER_ONLY`, `WHITELIST`), permission limit resolver (`regionblockacl.limit.<N>`), SQLite/YAML `RuleStorage`, and JUnit 5 test suite.
   - `:bukkit` — WorldGuard region hooks, 1-to-1 physical block canonicalization, anti-bypass protection listeners, interactive particle/GUI UX (`/rgblock`), configurable Visual WorldGuard Flags GUI (`/rgflags`), soft shop-plugin hooks, and Public API.
