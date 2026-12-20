@@ -214,6 +214,114 @@
     color: var(--dim);
   }
   .cover .caption-pill b { color: var(--text); font-weight: 700; }
+
+  /* 1280x640 GitHub / README social preview card (?social=1) */
+  body.social-mode { width: 1280px; height: 640px; }
+  .social { position: absolute; inset: 0; }
+  .social .left {
+    position: absolute;
+    left: 56px;
+    top: 0;
+    bottom: 0;
+    width: 494px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-bottom: 34px;
+  }
+  .social img.icon {
+    width: 82px;
+    height: 82px;
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  }
+  .social .for {
+    margin-top: 16px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--amber);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .social h1 {
+    font-size: 52px;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.04;
+    margin-top: 6px;
+  }
+  .social .line {
+    font-size: 18px;
+    color: var(--dim);
+    line-height: 1.38;
+    margin-top: 14px;
+  }
+  .social .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+  }
+  .social .chip {
+    font-size: 14px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(245, 184, 65, 0.12);
+    border: 1px solid rgba(245, 184, 65, 0.36);
+    color: #ffe4a8;
+  }
+  .social .loaders {
+    position: absolute;
+    left: 56px;
+    bottom: 32px;
+    font-size: 15.5px;
+    color: var(--dim);
+  }
+  .social .loaders b { color: var(--text); font-weight: 600; }
+  .social .acl-strip {
+    position: absolute;
+    left: 582px;
+    top: 56px;
+    width: 642px;
+    height: 66px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: linear-gradient(165deg, rgba(22, 29, 44, 0.92), rgba(11, 15, 24, 0.95));
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .social .mode-pill { height: 46px; }
+  .social .mode-pill b { font-size: 11.5px; }
+  .social .mode-pill span { font-size: 10px; }
+  .social .shot {
+    position: absolute;
+    left: 582px;
+    top: 138px;
+    width: 642px;
+    height: 358px;
+  }
+  .social .caption-pill {
+    position: absolute;
+    left: 582px;
+    top: 512px;
+    width: 642px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 16px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid var(--line);
+    font-size: 14px;
+    color: var(--dim);
+  }
+  .social .caption-pill b { color: var(--text); font-weight: 700; }
 </style>
 </head>
 <body>
@@ -228,7 +336,29 @@
     <div class="mode-pill mode-wl"><b>WHITELIST</b><span>Trusted players</span></div>
   `;
 
-  if (q.has("cover")) {
+  if (q.has("social")) {
+    document.documentElement.style.width = "1280px";
+    document.documentElement.style.height = "640px";
+    document.body.classList.add("social-mode");
+    const chips = q.getAll("chip").map(c => `<span class="chip">${esc(c)}</span>`).join("");
+    document.body.innerHTML = `
+      <div class="social">
+        <div class="left">
+          <img class="icon" src="../images/icon.png" alt="">
+          <div class="for">${esc(q.get("for") || "")}</div>
+          <h1>${esc(q.get("title") || "")}</h1>
+          <div class="line">${esc(q.get("text") || "")}</div>
+          <div class="chips">${chips}</div>
+        </div>
+        <div class="acl-strip">${aclStripHtml}</div>
+        <img class="shot" src="${esc(q.get("shot"))}" alt="">
+        <div class="caption-pill">
+          <span><b>Requires WorldGuard</b> · Vault optional · Vanilla clients</span>
+          <span><b>/rgblock · /rgflags</b></span>
+        </div>
+        <div class="loaders">${q.get("loaders") || ""}</div>
+      </div>`;
+  } else if (q.has("cover")) {
     const chips = q.getAll("chip").map(c => `<span class="chip">${esc(c)}</span>`).join("");
     document.body.innerHTML = `
       <div class="cover">

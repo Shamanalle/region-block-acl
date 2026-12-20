@@ -226,6 +226,33 @@ def main() -> None:
                     out_path = GAL_OUT / filename
                     gal_page.screenshot(path=str(out_path))
                     optimize_png(out_path, max_bytes=MAX_GALLERY_BYTES)
+
+                # 4. 1280x640 GitHub / README social preview card (real in-game screenshot + 26.4.1)
+                social_page = browser.new_page(viewport={"width": 1280, "height": 640}, device_scale_factor=1)
+                social_url = build_url(
+                    base_url,
+                    "gallery/page.html",
+                    [
+                        ("social", "1"),
+                        ("for", "For WorldGuard"),
+                        ("title", "RegionBlockACL"),
+                        (
+                            "text",
+                            "Per-block access control, trusted player whitelists, airtight anti-bypass locks, and a 33-flag visual GUI.",
+                        ),
+                        ("chip", "4 ACL Modes"),
+                        ("chip", "Per-Block Whitelist"),
+                        ("chip", "33-Flag GUI"),
+                        ("chip", "Folia Ready"),
+                        ("shot", "../images/particles-edit.png"),
+                        ("loaders", "<b>Paper · Purpur · Folia · Spigot</b> &nbsp;·&nbsp; Minecraft 1.20.4 – 26.4.1"),
+                    ],
+                )
+                social_page.goto(social_url, wait_until="networkidle")
+                social_page.evaluate("document.fonts.ready")
+                social_path = IMAGES / "social-preview.png"
+                social_page.screenshot(path=str(social_path))
+                optimize_png(social_path, max_bytes=MAX_GALLERY_BYTES)
             finally:
                 browser.close()
     finally:
