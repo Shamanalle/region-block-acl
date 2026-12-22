@@ -570,6 +570,7 @@ final class BrandLeakAndI18nTest {
         Path changelogPath = repoRoot.resolve("CHANGELOG.md");
         assertLfOnly(changelogPath);
         String changelog = Files.readString(changelogPath, StandardCharsets.UTF_8);
+        assertTrue(changelog.contains("## [1.1.2]"), "CHANGELOG.md must contain a [1.1.2] release section");
         assertTrue(changelog.contains("## [1.1.1]"), "CHANGELOG.md must contain a [1.1.1] release section");
         assertTrue(changelog.contains("## [1.1.0]"), "CHANGELOG.md must contain a [1.1.0] release section");
         assertTrue(changelog.contains("## [1.0.0]"), "CHANGELOG.md must contain a [1.0.0] release section");

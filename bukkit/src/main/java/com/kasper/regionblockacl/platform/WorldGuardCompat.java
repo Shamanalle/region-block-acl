@@ -102,13 +102,34 @@ public final class WorldGuardCompat {
             return;
         }
         try {
-            rm.saveChanges();
+            if (!rm.saveChanges()) {
+                rm.save();
+            }
         } catch (Throwable ex) {
             if (logger != null) {
                 logger.warning("[RegionBlockACL] Failed to save WorldGuard regions ("
                         + (context != null ? context : "unknown") + "): " + ex.getMessage());
             }
         }
+    }
+
+    public static boolean isOwner(ProtectedRegion region, Player player, LocalPlayer localPlayer) {
+        if (region == null || player == null) {
+            return false;
+        }
+        return (localPlayer != null && region.isOwner(localPlayer))
+                || region.getOwners().contains(player.getUniqueId())
+                || region.getOwners().contains(player.getName());
+    }
+
+    public static boolean isMemberOrOwner(ProtectedRegion region, Player player, LocalPlayer localPlayer) {
+        if (region == null || player == null) {
+            return false;
+        }
+        return isOwner(region, player, localPlayer)
+                || (localPlayer != null && region.isMember(localPlayer))
+                || region.getMembers().contains(player.getUniqueId())
+                || region.getMembers().contains(player.getName());
     }
 
     public static void refreshSessionsInRegion(World world, ProtectedRegion region) {

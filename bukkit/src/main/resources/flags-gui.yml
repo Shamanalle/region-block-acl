@@ -229,12 +229,12 @@ flags:
     permission: regionblockacl.flag.grass-spread
     cost: 0.0
 
-  trample-blocks:
+  block-trampling:
     page: 1
     slot: 37
     kind: STATE
     icon: FARMLAND
-    permission: regionblockacl.flag.trample-blocks
+    permission: regionblockacl.flag.block-trampling
     cost: 0.0
 
   soil-dry:

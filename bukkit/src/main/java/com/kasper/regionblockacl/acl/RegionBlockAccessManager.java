@@ -34,6 +34,7 @@ import com.sk89q.worldguard.protection.managers.RegionManager;
 import com.sk89q.worldguard.protection.regions.ProtectedRegion;
 import java.io.IOException;
 import java.lang.reflect.Method;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -88,6 +89,7 @@ import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTakeLecternBookEvent;
+import org.bukkit.event.world.WorldSaveEvent;
 import org.bukkit.inventory.BlockInventoryHolder;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
@@ -119,7 +121,10 @@ public final class RegionBlockAccessManager implements Listener, CommandExecutor
     private final WhitelistGuiManager whitelistGuiManager;
 
     private final Map<BlockCoord, BlockRule> rulesByCoord = new ConcurrentHashMap<>();
+    private final Map<BlockCoord, BlockRule> preservedPolicyRules = new ConcurrentHashMap<>();
     private final Map<String, Set<BlockCoord>> coordsByRegionKey = new ConcurrentHashMap<>();
+    private final Set<BlockCoord> dirtyUpserts = ConcurrentHashMap.newKeySet();
+    private final Set<BlockCoord> dirtyDeletes = ConcurrentHashMap.newKeySet();
     private final Map<UUID, Long> editModeExpiresMs = new ConcurrentHashMap<>();
     private final Map<UUID, Long> highlightUntilMs = new ConcurrentHashMap<>();
     private final Map<UUID, BlockCoord> focusedHighlightCoord = new ConcurrentHashMap<>();
@@ -131,6 +136,7 @@ public final class RegionBlockAccessManager implements Listener, CommandExecutor
     private final AtomicLong modGen = new AtomicLong(0L);
 
     private volatile RuleStorage storage;
+    private volatile boolean initialLoadSucceeded = false;
     private volatile long savedGen = 0L;
     private volatile FoliaScheduler.CancellableTask saveDebounceTask;
     private volatile FoliaScheduler.CancellableTask particleTask;
@@ -210,20 +216,51 @@ public final class RegionBlockAccessManager implements Listener, CommandExecutor
             }
 
             rulesByCoord.clear();
+            preservedPolicyRules.clear();
             coordsByRegionKey.clear();
+            dirtyUpserts.clear();
+            dirtyDeletes.clear();
             modGen.set(0L);
             savedGen = 0L;
+            initialLoadSucceeded = false;
 
             try {
                 List<BlockRule> loaded = this.storage.loadAll();
+                if (loaded.isEmpty()
+                        && cfg.getStorageType() == RuleStorageType.SQLITE
+                        && this.storage instanceof SqliteRuleStorage) {
+                    Path fallbackYaml = dataDir.resolve(cfg.getYamlFile());
+                    if (Files.isRegularFile(fallbackYaml)) {
+                        try (YamlRuleStorage yamlBackup = new YamlRuleStorage(fallbackYaml)) {
+                            yamlBackup.init();
+                            List<BlockRule> recovered = yamlBackup.loadAll();
+                            if (!recovered.isEmpty()) {
+                                this.storage.saveAll(recovered);
+                                loaded = recovered;
+                                plugin.getLogger().info("Recovered " + recovered.size()
+                                        + " block ACL rule(s) from fallback YAML into SQLite.");
+                            }
+                        } catch (IOException recoveryEx) {
+                            plugin.getLogger().warning("Could not read fallback YAML storage during SQLite startup: "
+                                    + recoveryEx.getMessage());
+                        }
+                    }
+                }
                 for (BlockRule rule : loaded) {
                     if (cfg.isWorldAllowed(rule.world()) && !cfg.isRegionBlocked(rule.regionId())) {
                         putRuleInMemory(rule);
+                    } else {
+                        preservedPolicyRules.put(rule.coord(), rule);
                     }
                 }
-                plugin.getLogger().info("Loaded " + rulesByCoord.size() + " block ACL rule(s) via " + cfg.getStorageType() + ".");
+                dirtyUpserts.clear();
+                dirtyDeletes.clear();
+                initialLoadSucceeded = true;
+                plugin.getLogger().info("Loaded " + rulesByCoord.size() + " block ACL rule(s) via " + cfg.getStorageType()
+                        + (preservedPolicyRules.isEmpty() ? "." : " (" + preservedPolicyRules.size() + " preserved in disabled worlds/regions)."));
             } catch (IOException ex) {
-                plugin.getLogger().warning("Failed to load block ACL rules: " + ex.getMessage());
+                plugin.getLogger().severe("Failed to load block ACL rules (existing database rows will be preserved safely): "
+                        + ex.getMessage());
             }
         }
     }
@@ -257,11 +294,14 @@ public final class RegionBlockAccessManager implements Listener, CommandExecutor
 
     private void putRuleInMemory(BlockRule rule) {
         BlockCoord coord = rule.coord();
+        preservedPolicyRules.remove(coord);
         BlockRule previous = rulesByCoord.put(coord, rule);
         if (previous != null && !previous.regionKey().equals(rule.regionKey())) {
             removeFromRegionIndex(previous);
         }
         coordsByRegionKey.computeIfAbsent(rule.regionKey(), k -> ConcurrentHashMap.newKeySet()).add(coord);
+        dirtyDeletes.remove(coord);
+        dirtyUpserts.add(coord);
     }
 
     private void removeFromRegionIndex(BlockRule rule) {
@@ -278,6 +318,8 @@ public final class RegionBlockAccessManager implements Listener, CommandExecutor
         BlockRule removed = rulesByCoord.remove(coord);
         if (removed != null) {
             removeFromRegionIndex(removed);
+            dirtyUpserts.remove(coord);
+            dirtyDeletes.add(coord);
             markDirty();
         }
     }
@@ -302,8 +344,20 @@ public final class RegionBlockAccessManager implements Listener, CommandExecutor
                         scheduleDebouncedSave();
                     }
                 }
-            }, 40L);
+            }, 10L);
         }
+    }
+
+    private void flushUnsavedAsync() {
+        if (!hasUnsavedChanges() || !plugin.isEnabled()) {
+            return;
+        }
+        cancelSaveTask();
+        plugin.getScheduler().runAsync(() -> {
+            if (hasUnsavedChanges()) {
+                saveRulesNow();
+            }
+        });
     }
 
     private void saveRulesNow() {
@@ -312,9 +366,41 @@ public final class RegionBlockAccessManager implements Listener, CommandExecutor
                 return;
             }
             long targetGen = modGen.get();
-            List<BlockRule> snapshot = new ArrayList<>(rulesByCoord.values());
+            if (!initialLoadSucceeded) {
+                // Initial load failed: never run destructive saveAll() that could wipe existing rows on disk.
+                Set<BlockCoord> upserts = new HashSet<>(dirtyUpserts);
+                Set<BlockCoord> deletes = new HashSet<>(dirtyDeletes);
+                try {
+                    for (BlockCoord coord : deletes) {
+                        if (!rulesByCoord.containsKey(coord)) {
+                            storage.deleteRule(coord);
+                        }
+                        dirtyDeletes.remove(coord);
+                    }
+                    for (BlockCoord coord : upserts) {
+                        BlockRule rule = rulesByCoord.get(coord);
+                        if (rule != null) {
+                            storage.saveRule(rule);
+                        }
+                        dirtyUpserts.remove(coord);
+                    }
+                    savedGen = targetGen;
+                } catch (IOException ex) {
+                    plugin.getLogger().warning("Failed to incrementally persist block ACL rules: " + ex.getMessage());
+                }
+                return;
+            }
+            List<BlockRule> snapshot = new ArrayList<>(rulesByCoord.size() + preservedPolicyRules.size());
+            snapshot.addAll(rulesByCoord.values());
+            for (BlockRule preserved : preservedPolicyRules.values()) {
+                if (!rulesByCoord.containsKey(preserved.coord())) {
+                    snapshot.add(preserved);
+                }
+            }
             try {
                 storage.saveAll(snapshot);
+                dirtyUpserts.clear();
+                dirtyDeletes.clear();
                 savedGen = targetGen;
             } catch (IOException ex) {
                 plugin.getLogger().warning("Failed to persist block ACL rules: " + ex.getMessage());
@@ -411,7 +497,7 @@ public final class RegionBlockAccessManager implements Listener, CommandExecutor
             return null;
         }
         for (ProtectedRegion region : candidates) {
-            if (bypass || region.isOwner(lp) || region.getOwners().contains(player.getUniqueId())) {
+            if (bypass || WorldGuardCompat.isOwner(region, player, lp)) {
                 return region;
             }
         }
@@ -483,7 +569,7 @@ public final class RegionBlockAccessManager implements Listener, CommandExecutor
             return false;
         }
         LocalPlayer lp = WorldGuardCompat.wrapPlayer(player);
-        return (lp != null && region.isOwner(lp)) || region.getOwners().contains(player.getUniqueId());
+        return WorldGuardCompat.isOwner(region, player, lp);
     }
 
     boolean canUseRgblockInContext(Player player, boolean sendFeedback) {
@@ -558,6 +644,12 @@ public final class RegionBlockAccessManager implements Listener, CommandExecutor
     }
 
     BlockRule lookupValidRule(Block rawBlock) {
+        if (rawBlock == null || rawBlock.getWorld() == null) {
+            return null;
+        }
+        if (!rawBlock.getWorld().isChunkLoaded(rawBlock.getX() >> 4, rawBlock.getZ() >> 4)) {
+            return rulesByCoord.get(BukkitBlockCanonicalizer.toCoord(rawBlock));
+        }
         Block canon = canonicalize(rawBlock);
         if (canon == null) {
             return null;
@@ -574,12 +666,14 @@ public final class RegionBlockAccessManager implements Listener, CommandExecutor
             return null;
         }
         RegionManager rm = WorldGuardCompat.getRegionManager(canon.getWorld());
-        if (rm != null) {
-            ProtectedRegion region = WorldGuardCompat.findRegionCaseInsensitive(rm, rule.regionId());
-            if (region == null || !region.contains(BlockVector3.at(canon.getX(), canon.getY(), canon.getZ()))) {
-                removeRuleInternal(coord);
-                return null;
-            }
+        if (rm == null) {
+            return null;
+        }
+        ProtectedRegion region = WorldGuardCompat.findRegionCaseInsensitive(rm, rule.regionId());
+        if (region == null || !region.contains(BlockVector3.at(canon.getX(), canon.getY(), canon.getZ()))) {
+            // Never permanently delete rules on a transient WorldGuard reload or region-manager gap;
+            // treat the rule as inactive until the region is present and contains the block.
+            return null;
         }
         return syncRuleMaterial(rule, curType);
     }
@@ -591,7 +685,13 @@ public final class RegionBlockAccessManager implements Listener, CommandExecutor
             return List.of();
         }
         RegionManager rm = WorldGuardCompat.getRegionManager(world);
+        if (rm == null) {
+            return List.of();
+        }
         ProtectedRegion region = WorldGuardCompat.findRegionCaseInsensitive(rm, regionId);
+        if (region == null) {
+            return List.of();
+        }
         List<BlockRule> out = new ArrayList<>();
         Set<BlockCoord> seen = new HashSet<>();
         for (BlockCoord coord : new ArrayList<>(coords)) {
@@ -600,8 +700,7 @@ public final class RegionBlockAccessManager implements Listener, CommandExecutor
                 coords.remove(coord);
                 continue;
             }
-            if (region != null && !region.contains(BlockVector3.at(r.x(), r.y(), r.z()))) {
-                removeRuleInternal(coord);
+            if (!region.contains(BlockVector3.at(r.x(), r.y(), r.z()))) {
                 continue;
             }
             if (world.isChunkLoaded(r.x() >> 4, r.z() >> 4)) {
@@ -683,16 +782,16 @@ public final class RegionBlockAccessManager implements Listener, CommandExecutor
             return null;
         }
         RegionManager rm = WorldGuardCompat.getRegionManager(rawBlock.getWorld());
+        if (rm == null) {
+            return null;
+        }
         ProtectedRegion region = WorldGuardCompat.findRegionCaseInsensitive(rm, rule.regionId());
         if (region == null) {
-            removeRuleInternal(rule.coord());
             return null;
         }
         LocalPlayer lp = WorldGuardCompat.wrapPlayer(player);
-        boolean isOwner = (lp != null && region.isOwner(lp)) || region.getOwners().contains(player.getUniqueId());
-        boolean isMember = isOwner
-                || (lp != null && region.isMember(lp))
-                || region.getMembers().contains(player.getUniqueId());
+        boolean isOwner = WorldGuardCompat.isOwner(region, player, lp);
+        boolean isMember = WorldGuardCompat.isMemberOrOwner(region, player, lp);
         boolean foreignHigher = !isMember && lp != null && hasForeignHigherRegion(rawBlock, rule, lp);
 
         AccessContext ctx = AccessContext.builder()
@@ -874,6 +973,9 @@ public final class RegionBlockAccessManager implements Listener, CommandExecutor
             return;
         }
         RegionManager rm = WorldGuardCompat.getRegionManager(world);
+        if (rm == null) {
+            return;
+        }
         boolean protectLectern = plugin.getPluginConfig().isProtectLecternBooksFromGuests();
         boolean lecternTake = event.getOriginalEvent() instanceof PlayerTakeLecternBookEvent;
         boolean sneakRmb = event.getOriginalEvent() instanceof PlayerInteractEvent pie
@@ -890,11 +992,10 @@ public final class RegionBlockAccessManager implements Listener, CommandExecutor
             }
             ProtectedRegion region = WorldGuardCompat.findRegionCaseInsensitive(rm, rule.regionId());
             if (region == null) {
-                removeRuleInternal(rule.coord());
                 continue;
             }
-            boolean isOwner = region.isOwner(localPlayer) || region.getOwners().contains(player.getUniqueId());
-            boolean isMember = isOwner || region.isMember(localPlayer) || region.getMembers().contains(player.getUniqueId());
+            boolean isOwner = WorldGuardCompat.isOwner(region, player, localPlayer);
+            boolean isMember = WorldGuardCompat.isMemberOrOwner(region, player, localPlayer);
             boolean foreignHigher = !isMember && hasForeignHigherRegion(block, rule, localPlayer);
 
             AccessContext ctx = AccessContext.builder()
@@ -952,8 +1053,8 @@ public final class RegionBlockAccessManager implements Listener, CommandExecutor
         LocalPlayer localPlayer = WorldGuardCompat.wrapPlayer(player);
 
         for (Block block : blocks) {
-            if (isProtectedOwnerLockedBreak(block, rm, localPlayer, player.getUniqueId())
-                    || isSupportingOwnerLocked(block, rm, localPlayer, player.getUniqueId())) {
+            if (isProtectedOwnerLockedBreak(block, rm, localPlayer, player)
+                    || isSupportingOwnerLocked(block, rm, localPlayer, player)) {
                 event.setResult(Event.Result.DENY);
                 sendDebouncedDeny(player, plugin.getLangManager().raw("block.deny-break"));
                 return;
@@ -961,7 +1062,7 @@ public final class RegionBlockAccessManager implements Listener, CommandExecutor
         }
     }
 
-    private boolean isProtectedOwnerLockedBreak(Block block, RegionManager rm, LocalPlayer lp, UUID uid) {
+    private boolean isProtectedOwnerLockedBreak(Block block, RegionManager rm, LocalPlayer lp, Player player) {
         BlockRule rule = lookupValidRule(block);
         if (rule == null) {
             return false;
@@ -970,12 +1071,18 @@ public final class RegionBlockAccessManager implements Listener, CommandExecutor
         if (region == null) {
             return false;
         }
-        boolean isOwner = (lp != null && region.isOwner(lp)) || (uid != null && region.getOwners().contains(uid));
+        boolean isOwner = WorldGuardCompat.isOwner(region, player, lp);
         return !AclEvaluator.canBreakBlock(rule, false, isOwner);
     }
 
-    private boolean isSupportingOwnerLocked(Block candidateSupport, RegionManager rm, LocalPlayer lp, UUID uid) {
+    private boolean isSupportingOwnerLocked(Block candidateSupport, RegionManager rm, LocalPlayer lp, Player player) {
+        World world = candidateSupport.getWorld();
         for (BlockFace face : BukkitBlockCanonicalizer.ALL_FACES) {
+            int nx = candidateSupport.getX() + face.getModX();
+            int nz = candidateSupport.getZ() + face.getModZ();
+            if (!world.isChunkLoaded(nx >> 4, nz >> 4)) {
+                continue;
+            }
             Block neighbor = candidateSupport.getRelative(face);
             if (!BukkitBlockCanonicalizer.isSupportedByFace(neighbor, face)) {
                 continue;
@@ -984,16 +1091,12 @@ public final class RegionBlockAccessManager implements Listener, CommandExecutor
             if (rule == null || !AclEvaluator.isOwnerLockedMode(rule.mode())) {
                 continue;
             }
-            if (lp == null && uid == null) {
+            if (lp == null && player == null) {
                 return true;
             }
             ProtectedRegion region = WorldGuardCompat.findRegionCaseInsensitive(rm, rule.regionId());
-            if (region != null) {
-                boolean isOwner = (lp != null && region.isOwner(lp))
-                        || (uid != null && region.getOwners().contains(uid));
-                if (!isOwner) {
-                    return true;
-                }
+            if (region != null && !WorldGuardCompat.isOwner(region, player, lp)) {
+                return true;
             }
         }
         return false;
@@ -1357,7 +1460,7 @@ public final class RegionBlockAccessManager implements Listener, CommandExecutor
             return false;
         }
         LocalPlayer lp = WorldGuardCompat.wrapPlayer(player);
-        return (lp != null && region.isOwner(lp)) || region.getOwners().contains(player.getUniqueId());
+        return WorldGuardCompat.isOwner(region, player, lp);
     }
 
     private boolean isMemberOfRule(Player player, World world, BlockRule rule) {
@@ -1373,9 +1476,7 @@ public final class RegionBlockAccessManager implements Listener, CommandExecutor
             return false;
         }
         LocalPlayer lp = WorldGuardCompat.wrapPlayer(player);
-        return (lp != null && (region.isOwner(lp) || region.isMember(lp)))
-                || region.getOwners().contains(player.getUniqueId())
-                || region.getMembers().contains(player.getUniqueId());
+        return WorldGuardCompat.isMemberOrOwner(region, player, lp);
     }
 
     private void sendDebouncedDeny(Player player, String message) {
@@ -1416,6 +1517,16 @@ public final class RegionBlockAccessManager implements Listener, CommandExecutor
         focusedHighlightCoord.remove(uid);
         denyMsgCooldownMs.remove(uid);
         clearConfirmations.remove(uid);
+        if (hasUnsavedChanges()) {
+            flushUnsavedAsync();
+        }
+    }
+
+    @EventHandler
+    public void onWorldSave(WorldSaveEvent event) {
+        if (hasUnsavedChanges()) {
+            flushUnsavedAsync();
+        }
     }
 
     @EventHandler
@@ -1617,7 +1728,9 @@ public final class RegionBlockAccessManager implements Listener, CommandExecutor
         }
 
         Location pLoc = player.getLocation();
-        String worldName = player.getWorld().getName().toLowerCase(Locale.ROOT);
+        World playerWorld = player.getWorld();
+        String worldName = playerWorld.getName().toLowerCase(Locale.ROOT);
+        RegionManager rm = WorldGuardCompat.getRegionManager(playerWorld);
         double radSq = cfg.getParticleRadius() * cfg.getParticleRadius();
         for (BlockRule rule : rulesByCoord.values()) {
             if (!rule.world().equals(worldName)) {
@@ -1629,10 +1742,16 @@ public final class RegionBlockAccessManager implements Listener, CommandExecutor
             if ((dx * dx + dy * dy + dz * dz) > radSq) {
                 continue;
             }
-            if (!player.getWorld().isChunkLoaded(rule.x() >> 4, rule.z() >> 4)) {
+            if (!playerWorld.isChunkLoaded(rule.x() >> 4, rule.z() >> 4)) {
                 continue;
             }
-            Block anchor = player.getWorld().getBlockAt(rule.x(), rule.y(), rule.z());
+            if (rm != null) {
+                ProtectedRegion reg = WorldGuardCompat.findRegionCaseInsensitive(rm, rule.regionId());
+                if (reg == null || !reg.contains(BlockVector3.at(rule.x(), rule.y(), rule.z()))) {
+                    continue;
+                }
+            }
+            Block anchor = playerWorld.getBlockAt(rule.x(), rule.y(), rule.z());
             spawnBlockParticlesForPlayer(player, anchor, rule.mode());
         }
     }

@@ -375,7 +375,7 @@ flags:
     farewell-title:
       name: "Exit Screen Title"
       description: "Large on-screen title shown when leaving the region"
-    trample-blocks:
+    block-trampling:
       name: "Block Trampling"
       description: "Trampling farmland and turtle eggs by players or mobs"
     soil-dry:

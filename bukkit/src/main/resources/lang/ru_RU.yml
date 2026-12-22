@@ -375,7 +375,7 @@ flags:
     farewell-title:
       name: "Экранный титр выхода"
       description: "Крупный заголовок по центру экрана при выходе"
-    trample-blocks:
+    block-trampling:
       name: "Вытаптывание грядок"
       description: "Вытаптывание грядок и черепашьих яиц игроками и мобами"
     soil-dry:

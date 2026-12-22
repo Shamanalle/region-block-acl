@@ -72,6 +72,7 @@ public final class PaperPlatformUi implements PlatformUi {
             VersionCompat.applyHideItemFlags(meta);
             stack.setItemMeta(meta);
         }
+        VersionCompat.hideProfileTooltip(stack);
         return stack;
     }
 

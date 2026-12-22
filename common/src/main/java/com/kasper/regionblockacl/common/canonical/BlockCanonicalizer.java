@@ -248,6 +248,13 @@ public final class BlockCanonicalizer {
         return materialName.toUpperCase(Locale.ROOT).endsWith("COPPER_TRAPDOOR");
     }
 
+    public static boolean isCopperBulbName(String materialName) {
+        if (materialName == null || materialName.isBlank()) {
+            return false;
+        }
+        return materialName.toUpperCase(Locale.ROOT).endsWith("COPPER_BULB");
+    }
+
     public static boolean isChestMaterialName(String materialName) {
         if (materialName == null || materialName.isBlank()) {
             return false;
@@ -290,6 +297,9 @@ public final class BlockCanonicalizer {
         }
         if (upper.endsWith("COPPER_TRAPDOOR")) {
             return "COPPER_TRAPDOOR";
+        }
+        if (upper.endsWith("COPPER_BULB")) {
+            return "COPPER_BULB";
         }
         if (upper.contains("ANVIL")) {
             return "ANVIL";

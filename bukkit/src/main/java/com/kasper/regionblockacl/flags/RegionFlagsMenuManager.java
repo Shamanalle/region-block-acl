@@ -81,7 +81,9 @@ public final class RegionFlagsMenuManager implements Listener {
             "farewell-message", "farewell",
             "greet-title", "greeting-title",
             "mushrooms", "mushroom-growth",
-            "mushroom-growth", "mushrooms"
+            "mushroom-growth", "mushrooms",
+            "trample-blocks", "block-trampling",
+            "block-trampling", "trample-blocks"
     );
 
     private static final String SOUND_CLICK = "minecraft:ui.button.click";
@@ -1406,9 +1408,7 @@ public final class RegionFlagsMenuManager implements Listener {
                 if (isBlockedRegion(region)) {
                     continue;
                 }
-                boolean isDirectOwner = (lp != null && region.isOwner(lp))
-                        || region.getOwners().contains(uuid);
-                if (isDirectOwner) {
+                if (WorldGuardCompat.isOwner(region, player, lp)) {
                     worldOwned.add(region);
                 }
             }
@@ -1470,7 +1470,7 @@ public final class RegionFlagsMenuManager implements Listener {
             return true;
         }
         LocalPlayer lp = WorldGuardCompat.wrapPlayer(player);
-        return (lp != null && region.isOwner(lp)) || region.getOwners().contains(player.getUniqueId());
+        return WorldGuardCompat.isOwner(region, player, lp);
     }
 
     private static boolean hasAdminRegionBypass(Player player) {
@@ -1537,10 +1537,13 @@ public final class RegionFlagsMenuManager implements Listener {
         for (FlagEntry entry : flagsConfig.getEntries()) {
             String lookupName = entry.normalizedFlagName();
             Flag<?> wgFlag = WorldGuardCompat.getFlagByName(lookupName);
-            if (wgFlag == null) {
+            if (wgFlag == null || !isCompatibleFlagType(entry.kind(), wgFlag)) {
                 String alias = FLAG_NAME_ALIASES.get(lookupName);
                 if (alias != null) {
-                    wgFlag = WorldGuardCompat.getFlagByName(alias);
+                    Flag<?> aliasFlag = WorldGuardCompat.getFlagByName(alias);
+                    if (aliasFlag != null && isCompatibleFlagType(entry.kind(), aliasFlag)) {
+                        wgFlag = aliasFlag;
+                    }
                 }
             }
             if (wgFlag == null) {

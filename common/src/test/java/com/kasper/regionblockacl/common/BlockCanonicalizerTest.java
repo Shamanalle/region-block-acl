@@ -60,6 +60,17 @@ final class BlockCanonicalizerTest {
             "WAXED_OXIDIZED_COPPER_TRAPDOOR"
     );
 
+    private static final List<String> COPPER_BULB_VARIANTS = List.of(
+            "COPPER_BULB",
+            "EXPOSED_COPPER_BULB",
+            "WEATHERED_COPPER_BULB",
+            "OXIDIZED_COPPER_BULB",
+            "WAXED_COPPER_BULB",
+            "WAXED_EXPOSED_COPPER_BULB",
+            "WAXED_WEATHERED_COPPER_BULB",
+            "WAXED_OXIDIZED_COPPER_BULB"
+    );
+
     @Nested
     @DisplayName("Anchor tie-breaking and CardinalFacing geometry")
     final class GeometryTests {
@@ -309,6 +320,13 @@ final class BlockCanonicalizerTest {
                 assertEquals("COPPER_TRAPDOOR", BlockCanonicalizer.materialFamily(variant));
                 assertTrue(BlockCanonicalizer.isCompatibleMaterial("COPPER_TRAPDOOR", variant));
                 assertTrue(BlockCanonicalizer.isCompatibleMaterial(variant, "OXIDIZED_COPPER_TRAPDOOR"));
+            }
+
+            for (String variant : COPPER_BULB_VARIANTS) {
+                assertTrue(BlockCanonicalizer.isCopperBulbName(variant));
+                assertEquals("COPPER_BULB", BlockCanonicalizer.materialFamily(variant));
+                assertTrue(BlockCanonicalizer.isCompatibleMaterial("COPPER_BULB", variant));
+                assertTrue(BlockCanonicalizer.isCompatibleMaterial(variant, "WAXED_OXIDIZED_COPPER_BULB"));
             }
 
             assertEquals("ANVIL", BlockCanonicalizer.materialFamily("ANVIL"));

@@ -53,7 +53,8 @@ public final class SqliteRuleStorage implements RuleStorage {
                 ensureConnection();
                 try (Statement st = connection.createStatement()) {
                     st.execute("PRAGMA journal_mode=WAL;");
-                    st.execute("PRAGMA synchronous=NORMAL;");
+                    st.execute("PRAGMA synchronous=FULL;");
+                    st.execute("PRAGMA wal_autocheckpoint=100;");
                     st.execute("PRAGMA foreign_keys=ON;");
                     st.execute("PRAGMA busy_timeout=5000;");
                     st.execute("""
@@ -162,6 +163,7 @@ public final class SqliteRuleStorage implements RuleStorage {
                 } finally {
                     connection.setAutoCommit(prevAutoCommit);
                 }
+                checkpointQuietly("PASSIVE");
             } catch (SQLException ex) {
                 throw new IOException("Failed to save rule " + rule.coord(), ex);
             }
@@ -182,6 +184,7 @@ public final class SqliteRuleStorage implements RuleStorage {
                     ps.setInt(4, coord.z());
                     ps.executeUpdate();
                 }
+                checkpointQuietly("PASSIVE");
             } catch (SQLException ex) {
                 throw new IOException("Failed to delete rule at " + coord, ex);
             }
@@ -201,6 +204,7 @@ public final class SqliteRuleStorage implements RuleStorage {
                     ps.setString(2, regionId.toLowerCase(Locale.ROOT));
                     ps.executeUpdate();
                 }
+                checkpointQuietly("PASSIVE");
             } catch (SQLException ex) {
                 throw new IOException("Failed to delete region rules for " + world + ":" + regionId, ex);
             }
@@ -227,6 +231,8 @@ public final class SqliteRuleStorage implements RuleStorage {
                             INSERT INTO block_rule_whitelist (world, x, y, z, player_uuid)
                             VALUES (?, ?, ?, ?, ?)
                             """)) {
+                        int ruleBatchCount = 0;
+                        int trustBatchCount = 0;
                         for (BlockRule rule : rules) {
                             if (rule == null) {
                                 continue;
@@ -245,6 +251,7 @@ public final class SqliteRuleStorage implements RuleStorage {
                             }
                             insertRule.setLong(9, rule.updatedAtMs());
                             insertRule.addBatch();
+                            ruleBatchCount++;
 
                             for (UUID trusted : rule.trustedPlayers()) {
                                 insertTrust.setString(1, rule.world());
@@ -253,10 +260,15 @@ public final class SqliteRuleStorage implements RuleStorage {
                                 insertTrust.setInt(4, rule.z());
                                 insertTrust.setString(5, trusted.toString());
                                 insertTrust.addBatch();
+                                trustBatchCount++;
                             }
                         }
-                        insertRule.executeBatch();
-                        insertTrust.executeBatch();
+                        if (ruleBatchCount > 0) {
+                            insertRule.executeBatch();
+                        }
+                        if (trustBatchCount > 0) {
+                            insertTrust.executeBatch();
+                        }
                     }
                     connection.commit();
                 } catch (SQLException ex) {
@@ -265,6 +277,7 @@ public final class SqliteRuleStorage implements RuleStorage {
                 } finally {
                     connection.setAutoCommit(prevAutoCommit);
                 }
+                checkpointQuietly("PASSIVE");
             } catch (SQLException ex) {
                 throw new IOException("Failed to save all rules to SQLite", ex);
             }
@@ -276,6 +289,7 @@ public final class SqliteRuleStorage implements RuleStorage {
         synchronized (lock) {
             if (connection != null) {
                 try {
+                    checkpointQuietly("TRUNCATE");
                     connection.close();
                 } catch (SQLException ex) {
                     throw new IOException("Failed to close SQLite connection", ex);
@@ -291,9 +305,23 @@ public final class SqliteRuleStorage implements RuleStorage {
             String jdbcUrl = "jdbc:sqlite:" + dbPath.toAbsolutePath();
             connection = DriverManager.getConnection(jdbcUrl);
             try (Statement st = connection.createStatement()) {
+                st.execute("PRAGMA synchronous=FULL;");
+                st.execute("PRAGMA wal_autocheckpoint=100;");
                 st.execute("PRAGMA foreign_keys=ON;");
                 st.execute("PRAGMA busy_timeout=5000;");
             }
+        }
+    }
+
+    private void checkpointQuietly(String mode) {
+        try {
+            if (connection != null && !connection.isClosed()) {
+                try (Statement st = connection.createStatement()) {
+                    st.execute("PRAGMA wal_checkpoint(" + mode + ");");
+                }
+            }
+        } catch (SQLException ignored) {
+            // Checkpoint is best-effort durability polish; transaction is already committed
         }
     }
 

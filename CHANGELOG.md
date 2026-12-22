@@ -7,6 +7,24 @@ and the project uses [Semantic Versioning](https://semver.org/).
 Все заметные изменения проекта записываются в этот файл. Каждая версия описана сначала на английском,
 затем на русском.
 
+## [1.1.2] - 2026-12-22
+
+### English
+
+#### Fixed
+- **Saved block rules no longer disappear after relogs, crashes, or restarts:** rules are now flushed to disk much faster (including immediately when a player disconnects or a world saves), safely merged into the main database file so abrupt host restarts or single-file backups cannot drop recent edits, and automatically recovered if fallback storage was ever used.
+- **No accidental rule wiping during WorldGuard reloads or dynamic world loading:** temporarily unavailable worlds, reloading WorldGuard region managers, unloaded chunk borders, temporarily excluded worlds in config, or oxidizing Copper Bulbs can no longer erase existing saved block rules.
+- **Reliable region ownership detection after relogging:** `/rgblock` and `/rgflags` now also match legacy name-based WorldGuard region owners in addition to UUIDs, and `/rgflags` always forces a full WorldGuard save after flag changes.
+- **Block Trampling flag in `/rgflags` & cleaner Whitelist heads:** fixed the `block-trampling` flag mapping so all 33 default survival flags appear cleanly out of the box (existing configs using `trample-blocks` continue working automatically), and hid extra profile metadata lines on player heads in the Whitelist menu on Minecraft `1.21.5+`.
+
+### Русский
+
+#### Исправлено
+- **Сохранённые правила блоков больше не пропадают после перезахода, краша или перезапуска:** изменения теперь сбрасываются на диск гораздо быстрее (включая немедленную запись при выходе игрока и сохранении мира), надёжно объединяются в основной файл базы при каждой записи и выключении сервера, а также автоматически восстанавливаются после временного резервного сохранения.
+- **Исключено случайное удаление правил при перезагрузке WorldGuard или подгрузке миров:** временно недоступный мир, задержка инициализации WorldGuard, границы незагруженных чанков, временное отключение мира в конфиге или окисление медных ламп больше не могут стереть сохранённые правила блоков.
+- **Надёжное определение владельца региона после перезахода:** `/rgblock` и `/rgflags` теперь дополнительно учитывают владельцев WorldGuard, записанных по нику (а не только по UUID), а `/rgflags` гарантированно сохраняет изменения флагов в файлы WorldGuard.
+- **Флаг вытаптывания грядок в `/rgflags` и чистые подсказки голов в белом списке:** исправлено сопоставление флага `block-trampling`, чтобы все 33 флага выживания отображались из коробки (старые конфиги с `trample-blocks` продолжают работать автоматически), и скрыта лишняя служебная строка профиля на головах игроков в меню белого списка на Minecraft `1.21.5+`.
+
 ## [1.1.1] - 2026-04-19
 
 ### English

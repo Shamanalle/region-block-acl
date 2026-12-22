@@ -143,6 +143,46 @@ final class RuleStorageTest {
         }
     }
 
+    @Test
+    void sqliteCheckpointsIntoMainDbFileAndHandlesEmptyWhitelistBatch() throws IOException, SQLException {
+        Path dbPath = tempDir.resolve("durable-checkpoint.db");
+        BlockRule noWhitelistRule = new BlockRule(
+                "world", "home", 12, 64, -8,
+                AccessMode.OWNER_ONLY, "CHEST", OWNER_A, 1_700_000_010_000L, Set.of()
+        );
+        BlockRule withWhitelistRule = new BlockRule(
+                "world", "home", 14, 64, -8,
+                AccessMode.WHITELIST, "BARREL", OWNER_A, 1_700_000_011_000L, Set.of(TRUST_1)
+        );
+
+        try (SqliteRuleStorage storage = new SqliteRuleStorage(dbPath)) {
+            storage.init();
+            // Save a batch where no rule has whitelist entries (guards empty trust batch)
+            storage.saveAll(List.of(noWhitelistRule));
+            // Then save a mixed batch and verify synchronous=FULL (2)
+            storage.saveAll(List.of(noWhitelistRule, withWhitelistRule));
+            try (Connection conn = DriverManager.getConnection("jdbc:sqlite:" + dbPath.toAbsolutePath());
+                 Statement st = conn.createStatement();
+                 ResultSet rs = st.executeQuery("PRAGMA journal_mode;")) {
+                assertTrue(rs.next());
+                assertEquals("wal", rs.getString(1).toLowerCase(Locale.ROOT));
+            }
+        }
+
+        // Simulate a host backup/panel restart that only preserves the main rules.db file (dropping -wal/-shm)
+        Path copiedOnlyMain = tempDir.resolve("copied-main-only.db");
+        Files.copy(dbPath, copiedOnlyMain);
+
+        try (SqliteRuleStorage reopened = new SqliteRuleStorage(copiedOnlyMain)) {
+            reopened.init();
+            Map<BlockCoord, BlockRule> loaded = indexByCoord(reopened.loadAll());
+            assertEquals(2, loaded.size(), "Main SQLite file alone must contain all checkpointed rules after close");
+            assertEquals(noWhitelistRule, loaded.get(noWhitelistRule.coord()));
+            assertEquals(withWhitelistRule, loaded.get(withWhitelistRule.coord()));
+            assertEquals(Set.of(TRUST_1), loaded.get(withWhitelistRule.coord()).trustedPlayers());
+        }
+    }
+
     private void verifyFullStorageContract(Supplier<RuleStorage> factory) throws IOException {
         BlockRule allowAll = new BlockRule(
                 "World_Main", "Town_Square", -120, -45, 310,

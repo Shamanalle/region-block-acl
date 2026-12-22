@@ -42,6 +42,7 @@ public final class VersionCompat {
 
     private static final boolean PAPER_ADVENTURE_AVAILABLE = detectPaperAdventure();
     private static final boolean PAPER_ASYNC_CHAT_EVENT = detectClass("io.papermc.paper.event.player.AsyncChatEvent");
+    private static final ProfileTooltipHider PROFILE_TOOLTIP_HIDER = ProfileTooltipHider.init();
 
     private VersionCompat() {
     }
@@ -180,6 +181,15 @@ public final class VersionCompat {
         meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ENCHANTS);
         if (EXTRA_HIDE_FLAG != null) {
             meta.addItemFlags(EXTRA_HIDE_FLAG);
+        }
+    }
+
+    /**
+     * Hides Minecraft 1.21.5+ profile metadata lines (e.g., "Dynamic") on player head GUI items on Paper.
+     */
+    public static void hideProfileTooltip(ItemStack stack) {
+        if (stack != null && stack.getType() == Material.PLAYER_HEAD && PROFILE_TOOLTIP_HIDER != null) {
+            PROFILE_TOOLTIP_HIDER.apply(stack);
         }
     }
 
@@ -330,5 +340,49 @@ public final class VersionCompat {
 
     private static int clampColor(int value) {
         return Math.max(0, Math.min(255, value));
+    }
+
+    private static final class ProfileTooltipHider {
+        private final Method setDataMethod;
+        private final Object tooltipDisplayType;
+        private final Object hideProfileDisplay;
+
+        private ProfileTooltipHider(Method setDataMethod, Object tooltipDisplayType, Object hideProfileDisplay) {
+            this.setDataMethod = setDataMethod;
+            this.tooltipDisplayType = tooltipDisplayType;
+            this.hideProfileDisplay = hideProfileDisplay;
+        }
+
+        static ProfileTooltipHider init() {
+            try {
+                Class<?> dataTypesClass = Class.forName("io.papermc.paper.datacomponent.DataComponentTypes");
+                Class<?> dataTypeClass = Class.forName("io.papermc.paper.datacomponent.DataComponentType");
+                Class<?> valuedTypeClass = Class.forName("io.papermc.paper.datacomponent.DataComponentType$Valued");
+                Class<?> tooltipDisplayClass = Class.forName("io.papermc.paper.datacomponent.item.TooltipDisplay");
+
+                Object tooltipDisplayType = dataTypesClass.getField("TOOLTIP_DISPLAY").get(null);
+                Object profileType = dataTypesClass.getField("PROFILE").get(null);
+                Object builder = tooltipDisplayClass.getMethod("tooltipDisplay").invoke(null);
+
+                Object singleArray = java.lang.reflect.Array.newInstance(dataTypeClass, 1);
+                java.lang.reflect.Array.set(singleArray, 0, profileType);
+                Method addHidden = builder.getClass().getMethod("addHiddenComponents", singleArray.getClass());
+                addHidden.invoke(builder, singleArray);
+                Object built = builder.getClass().getMethod("build").invoke(builder);
+
+                Method setData = ItemStack.class.getMethod("setData", valuedTypeClass, Object.class);
+                return new ProfileTooltipHider(setData, tooltipDisplayType, built);
+            } catch (Throwable ignored) {
+                return null;
+            }
+        }
+
+        void apply(ItemStack stack) {
+            try {
+                setDataMethod.invoke(stack, tooltipDisplayType, hideProfileDisplay);
+            } catch (Throwable ignored) {
+                // Ignore if Paper data component API differs
+            }
+        }
     }
 }

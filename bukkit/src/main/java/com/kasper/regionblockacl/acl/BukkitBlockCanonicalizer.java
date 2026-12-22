@@ -115,6 +115,11 @@ public final class BukkitBlockCanonicalizer {
         BlockFace partnerDir = door.getHinge() == Door.Hinge.LEFT
                 ? rotateClockWise(facing)
                 : rotateCounterClockWise(facing);
+        int nx = bottomDoor.getX() + partnerDir.getModX();
+        int nz = bottomDoor.getZ() + partnerDir.getModZ();
+        if (!bottomDoor.getWorld().isChunkLoaded(nx >> 4, nz >> 4)) {
+            return null;
+        }
         Door.Hinge expectedHinge = door.getHinge() == Door.Hinge.LEFT
                 ? Door.Hinge.RIGHT
                 : Door.Hinge.LEFT;
@@ -138,6 +143,11 @@ public final class BukkitBlockCanonicalizer {
         BlockFace facing = chest.getFacing();
         for (BlockFace face : HORIZONTAL_FACES) {
             if (face == facing || face == facing.getOppositeFace()) {
+                continue;
+            }
+            int nx = block.getX() + face.getModX();
+            int nz = block.getZ() + face.getModZ();
+            if (!block.getWorld().isChunkLoaded(nx >> 4, nz >> 4)) {
                 continue;
             }
             Block neighbor = block.getRelative(face);
